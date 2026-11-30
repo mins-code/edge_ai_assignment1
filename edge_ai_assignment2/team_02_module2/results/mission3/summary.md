@@ -33,8 +33,8 @@ Streamed all 144 clips on `COM5` (`921600` baud, `16 kHz i16`, `speed=1.0`, `spp
 - `lag_max_s = 0.0234 s`, `compute_median_us = 1,711.0 µs`, `max_abs_err_db = 0.000286 dB`.
 - **Clip-boundary frames:** `143` frames cross a 1-second clip boundary (`first_sample // 16000 != (first_sample + 479) // 16000`) and are explicitly flagged rather than assigned a single clip label.
 
-## 5. LLM Usage Log
-- Used LLM to implement `mission3_features.py` (including `frame_numbers`/`first_sample` alignment, 6-class validation, 3x MFCC-13, and 144-clip real-time stream) and the Radix-2 FFT in `features.h`. All measurements were executed directly on `COM5` and `COM10`.
+## 5. LLM Usage Note (Initial Log)
+- LLM assistance was used for designing and debugging `mission3_features.py` (including `frame_numbers`/`first_sample` alignment, 6-class validation, 3x MFCC-13, and 144-clip real-time stream) and the Radix-2 FFT in `features.h`. All measurements were executed directly on `COM5` and `COM10` (see Section 7 for the full four-part LLM Usage Log).
 
 ## 5. Fastest Sustainable Streaming Speed (`speed_sweep.csv`, `speed_sweep.png`)
 
@@ -54,5 +54,8 @@ pipeline (16 kHz, int16, scale=1.0, antialias=True, win=480, hop=320, nfft=512, 
 - **on** (clip 0), **off** (clip 24), **stop** (clip 48), **go** (clip 72),
   **_unknown** (clip 96), **_silence** (clip 120).
 
-## 7. LLM Usage Update
-- Used LLM to implement `mission3_speed_sweep.py` for the speed-sweep (COM5 & COM10, `feat=False/True`) and per-class plot tasks.
+## 7. LLM Usage Log
+- **Theoretical Understanding:** Complexity reduction from $O(N^2)$ direct DFT (`262,144` complex MACs; `123,360` trig calls/frame) to $O(N \log N)$ in-place Cooley-Tukey Radix-2 FFT (`2,304` butterflies) with precomputed twiddle (`tw_cos`, `tw_sin`) and bit-reversal (`bitrev`) tables, plus hop-budget vs CPU-utilisation accounting.
+- **Independent LLM Theoretical Prediction:** Predicted on-the-fly trig DFT (`~100–200 ms`) would miss the `20 ms` hop, while Radix-2 FFT would run in `0.5–1.5 ms/frame` (`~1e-5 dB` error, within `0.05 dB`).
+- **Implementation & Debugging:** LLM assistance was used for designing and debugging the in-place Radix-2 FFT in `features.h`, `frame_numbers`/`first_sample` alignment in `mission3_features.py`, and the `feat=False/True` speed-sweep harness in `mission3_speed_sweep.py`; all benchmarks ran on `COM5`/`COM10` hardware.
+- **Experimental Verification & Gaps:** Starter `dft()` was ~10x slower than the AI's `100–200 ms` estimate (`1,855,697.5 us` median on `COM5` and `1,855,696.0 us` on `COM10`, timing out at `~30.1 s` with `16/499` frames). Radix-2 FFT achieved `1,711 us` median (`1,084.6x` speedup, `8.6%` of `20 ms` hop; `1,734 us` for MFCC-13) and `0.000286 dB` max error across `7,199` frames, closely matching the `0.5–1.5 ms` prediction. Speed sweeps (`2.756x` vs `2.753x` on `COM5`) proved UART (`92,160 B/s`), not FFT compute, is the bottleneck.

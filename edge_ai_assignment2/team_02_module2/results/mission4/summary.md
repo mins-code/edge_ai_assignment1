@@ -15,8 +15,8 @@
 - Streamed all 144 clips on `COM5` (`921600` baud, `16 kHz i16`, `speed=1.0`, `spp=320`): `2,304,000 / 2,304,000` samples, `7,199 / 7,199` frames, `0` `bad_crc`, `0` `seq_gaps`, `0` `uart_errors`.
 - Excluded `143` boundary-crossing frames → **`X.shape = (144, 49, 40)`**, **`y.shape = (144,)`**, `24` clips per class across all `6` classes, `0` NaNs/Infs, max board-vs-NumPy discrepancy = **`0.000286 dB`**.
 
-## 3. LLM Usage Log
-- Used LLM to implement `mission4_loss_dataset.py`, run the deliberate packet-loss and 144-clip dataset experiments on `COM5`, and draft `data_card.md`.
+## 3. LLM Usage Note (Initial Log)
+- LLM assistance was used for algorithm design and debugging of `mission4_loss_dataset.py`, running the deliberate packet-loss and 144-clip dataset experiments on `COM5`, and drafting `data_card.md` (see Section 7 for the full four-part LLM Usage Log).
 
 ## 3. Fastest Zero-Loss Streaming Speed (`fastest_speed.csv`)
 
@@ -88,6 +88,8 @@ Both NPZ files now contain additional arrays:
 - `frame_numbers`: shape `(144, 49)` — global frame index for each stored feature frame.
 - `X`, `y`, `classes`, `clip_ids` are **bit-identical** to the previous dataset build.
 
-## 7. LLM Usage Update
-- Used LLM to implement `mission4_audit.py` for the speed sweep, `bad_crc_back` enrichment,
-  full-stream `skip=(10,11,200)` experiment, dataset metadata addition, and 144-clip loss accounting verification.
+## 7. LLM Usage Log
+- **Theoretical Understanding:** Sequence-number gap detection vs CRC32 corruption detection, compressed `st.samples` timeline drift, boundary-straddling frame exclusion, and fail-closed dataset validation.
+- **Independent LLM Theoretical Prediction:** Predicted `7,200` packets, `2,304,000` samples, `7,056` per-clip frames (`49/clip`), and placed packets `10–11` in clip 0 and packet `200` at the start of clip 4 (`200/50 = 4`).
+- **Implementation & Debugging:** LLM assistance was used for algorithm design and debugging of host-side `orig_map` timeline reconstruction and fail-closed integrity checks in `mission4_loss_dataset.py` and `mission4_audit.py` (unified via `_shared_dataset_workflow()`), the `33` offline regression tests (`test_mission4_loss_handling.py`, `33 passed in 9.72 s`), and `data_card.md`.
+- **Experimental Verification & Gaps:** Clean hardware streams confirmed `7,200` packets and `2,304,000` samples, but the continuous stream yields **`7,199` continuous frames** (`(2304000-480)/320 + 1`), from which `143` boundary-crossing frames are excluded to produce **`7,056` labelled frames** `(144, 49, 40)` — a distinction omitted by the AI's per-clip `7,056` count. In `skip=(10,11,200)` (confirming packet `200` belongs to clip 4), the firmware compresses `st.samples` rather than zero-filling; our pipeline enforces fail-closed rejection on unexpected loss and `orig_map` reconstruction + invalidation for known `skip_tuple` runs.

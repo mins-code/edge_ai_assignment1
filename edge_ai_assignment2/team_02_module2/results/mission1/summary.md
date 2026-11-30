@@ -30,3 +30,9 @@ All 5 formats (`16 kHz f32`, `16 kHz i16`, `16 kHz i8`, `8 kHz i16`, `8 kHz i8`)
 With `win=480`, `hop=320` at `16 kHz` (`50 frames/s`) and `mels=40` (`float32`):
 
 - `40 * 4 + 8 = 168 B/frame` → **`8,400 B/s`** payload, or **`9,050 B/s`** including the 13-byte wire frame overhead.
+
+## 6. LLM Usage Log
+- **Theoretical Understanding:** 8N1 UART framing (10 bits/byte: start, 8 data, stop) vs baud-agnostic USB CDC bulk transfers, plus 13 B/frame header/CRC overhead driving efficiency `P/(P+13)` (`55%–99.4%` for `i16` across `spp=8..1024`).
+- **Independent LLM Theoretical Prediction:** Predicted `115,200` baud fails all `16 kHz` modes (only `8 kHz i8` at `N>=64` fits), `921,600` baud carries `16 kHz i16` (`32,650 B/s`, ~`2.82x` margin), and Native USB sustains `0.3–1.0 MB/s`.
+- **Implementation & Debugging:** LLM assistance was used for designing the `mission1_pipe.py` baud/packet-size sweep harness, separating host-wire vs board-payload rate accounting, and plotting throughput/overhead figures; all sweeps ran directly on hardware.
+- **Experimental Verification & Gaps:** `COM5` UART closely tracked theory (`11,588` / `91,432` / `188,498 B/s` wire; `2.80x` margin for `16 kHz i16`). On `COM10` Native USB, host wire rate reached `387.1 kB/s` (`489.8 kB/s` at `spp=1024`), but unpaced `speed=0` overflowed the board RX buffer (`100` `bad_crc`, `145` `seq_gaps` at `spp=320`), showing USB CDC throughput is bounded by device RX buffering rather than USB bus speed.

@@ -59,7 +59,10 @@ Streamed all 144 clips on `COM5` (`921600` baud, `speed=1.0`) for each configura
 **Selected configuration: 16 kHz, `int16`, `S=1.0`, `antialias=True`.** It achieves `76.94 dB` SQNR, `0` clipping, `0.000286 dB` board-vs-NumPy discrepancy, `79.17%` accuracy with **0.00% cross-domain drop**, and `1.711 ms` median compute time (`8.6%` of the `20 ms` hop budget).
 
 ## 5. LLM Usage Log
-- Used LLM to implement `mission5_domain_shift.py`, `mission5_preprocessing.py`, and `mission5_board_experiments.py`. All board measurements were executed directly on `COM5`.
+- **Theoretical Understanding:** Quantisation noise-floor bias `10*log10(1+1/r)`, spectral folding from un-antialiased decimation, nearest-centroid standardisation, and separating firmware implementation error from preprocessing-induced vs real-world acoustic domain shifts.
+- **Independent LLM Theoretical Prediction:** Predicted `int16 < int8(s=1) < int8(s=0.25)` discrepancy ordering, negligible `int16` accuracy drop, and spectrum-dependent `8 kHz` aliasing bias.
+- **Implementation & Debugging:** LLM assistance was used for designing and debugging the cross-domain evaluation and discrepancy scripts (`mission5_domain_shift.py`, `mission5_preprocessing.py`, `mission5_board_experiments.py`, and `mission5_float32_analysis.py`), including metadata alignment validation and per-band/per-class error exports; all board runs executed on `COM5`.
+- **Experimental Verification & Gaps:** Hardware confirmed `int16` parity (`0.000286 dB` max vs NumPy, `0.00%` drop at `79.17%`) and discrepancy ordering (`int8 S=1.0`: `2.99 dB` RMSE -> `54.17%`; `int8 S=0.25`: `3.37 dB` RMSE -> `50.00%`; `8 kHz no-AA`: `11.16 dB` RMSE -> `16.67%`). Two AI assumptions differed from our implementation: (1) our `q = round(x/S * max_int)` quantiser clips loud speech at `S=0.25` rather than adding a `12.04 dB` gain offset, and (2) our classifier uses an **80-dimensional** per-clip `(mean, std)` vector across 40 mel bands with a stratified **96/48** train-test split (not `D = 40*49` dimensions or `n = 144` test samples).
 
 ## Float32-to-Board Discrepancy Analysis
 

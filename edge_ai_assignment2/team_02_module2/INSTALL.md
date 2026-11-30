@@ -29,7 +29,7 @@ Run the offline regression tests (no hardware required):
 python -m pytest test_mission4_loss_handling.py -v
 ```
 
-All 32 tests should pass.
+All 33 tests should pass (`33 passed in 9.72s`).
 
 ---
 

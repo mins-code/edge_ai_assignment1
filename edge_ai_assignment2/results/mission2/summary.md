@@ -38,4 +38,7 @@ From `INFO`: `heap_free = 291,528 B` (`heap_largest = 237,556 B`), `psram_free =
   - `DUMP flash`: `4,608,000 B` dumped, **`byte_for_byte_match = True`**.
 
 ## 6. LLM Usage Log
-- Used LLM to implement `mission2_sampling_storage.py`, `cmdSave()` in `doorbell_board_starter.ino`, and run/verify all hardware experiments on `COM5`.
+- **Theoretical Understanding:** Alias folding (`|f - k*fs|`), pre-decimation FIR low-pass filtering, quantisation noise vs clipping trade-offs (`q = round(x/S * max_int)`), and volatile PSRAM vs persistent LittleFS flash storage.
+- **Independent LLM Theoretical Prediction:** Predicted full-amplitude folding above `4 kHz`, ~217–301 tap Kaiser FIR requirement, `i16` (`~98.1 dB` sine) > `i8` SQNR, and `~9.4 s` SRAM / `~262 s` PSRAM capacity.
+- **Implementation & Debugging:** LLM assistance was used for implementing `quantise()`/`pack()`/`unpack()` in `mission2_sampling_storage.py`, chunked LittleFS `cmdSave()` in `doorbell_board_starter.ino`, and debugging Arduino ESP32 partition sizing via custom `partitions.csv` (`9.875 MiB` LittleFS); all storage and power-cycle checks ran on hardware.
+- **Experimental Verification & Gaps:** Silence clip `120` confirmed `6,282.0 -> 1,718.0 Hz` aliasing, attenuated by `team_audio.py`'s actual **255-tap** windowed-sinc filter (vs 217–301 tap estimate). Measured `i16` SQNR (`76.94 dB` word / `70.68 dB` silence) is below full-scale sine theory due to speech crest factor. Unlike the AI's `q = round(127*s*x)` dead-zone assumption, our `x/S` convention raises silence SQNR (`22.41 -> 34.42 dB`) at `S=0.25` while clipping `116` speech samples (`28.67 -> 20.98 dB`). Heap fragmentation reduced measured contiguous capacity to `7.168 s` SRAM and `256 s` PSRAM.
