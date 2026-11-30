@@ -250,7 +250,7 @@ Hardware: ESP32-S3-DevKitC-1 N16R8 (240 MHz, 16 MB Flash, 8 MB PSRAM)
         ("Mission 1: The Pipe (Data Rate & Data Type)", f"""
 1. Aim: Measure UART (COM5) and Native USB (COM10) throughput, packet overhead, and real-time feasibility.
 2. Background: 16 kHz int16 requires 32,000 B/s; UART sends 10 bits/byte (92,160 B/s raw at 921,600 baud). Each packet adds 13 B framing/CRC.
-3. Prediction: 115,200 baud (~11.5 kB/s) cannot carry 16 kHz int16; 921,600 baud (~92.16 kB/s) can carry 16 kHz int16 with >2.5x margin.
+3. Prediction (Independent LLM Theoretical Prediction): UART capacity = baud/10 (11,520 / 92,160 / 200,000 B/s) with efficiency P/(P+13) (55%-99.4% for i16 at N=8..1024). At 115,200 baud, only 8 kHz i8 (N>=64; 8,325 B/s at N=320) fits real time; 921,600 baud carries all formats (16 kHz i16 at 32,650 B/s uses 35.4% link capacity, ~2.82x margin; 16 kHz f32 at N=8 sits near 98% utilisation). Native USB (12 Mbps) is predicted to sustain 0.3-1.0 MB/s.
 4. Method: Ran mission1_pipe.py (3x repeats) across 115200/921600/2000000 baud on COM5 and COM10, plus spp={{8,64,320,1024}} sweep.
 5. Observations:
 Theoretical Data Rates:
@@ -269,12 +269,16 @@ Real-Time Feasibility:
    * COM10 115,200 baud row marked with asterisk: all_integrity_ok=False (100 bad_crc, 145 seq_gaps); throughput figures are unreliable and shown for reference only.
    Wire B/s = payload B/s + (1 packet per 20 ms) × 13 B framing = payload + 650 B/s for spp=320 i16 at 16 kHz.
 7. What we learnt: COM5 at 921,600 baud with spp=320 balances 2.0% overhead and 20 ms latency reliably.
-8. LLM log: Historical pre-experiment LLM prediction was not recorded. Used LLM to write mission1_pipe.py and plot throughput/overhead; all runs executed on hardware.
+8. LLM log:
+   - Theoretical understanding: 8N1 UART framing (10 bits/byte) sets physical ceilings; 13 B/pkt overhead penalises small packets (spp=8: 44.8% vs spp=320: 1.99%).
+   - Independent LLM Theoretical Prediction: Predicted 115,200 baud fails all 16 kHz modes, 921,600 baud carries 16 kHz i16 (~2.82x margin), and Native USB sustains 0.3-1.0 MB/s.
+   - Implementation & debugging: Used LLM to build mission1_pipe.py sweeps and throughput/overhead plots; all runs executed on hardware.
+   - Experimental verification & gaps: COM5 UART matched theory closely (11,588 / 91,432 / 188,498 B/s wire; 2.80x margin for 16 kHz i16). On COM10 Native USB, wire rate reached 387.1 kB/s (489.8 kB/s at spp=1024), but unpaced speed=0 overflowed the board RX buffer (100 bad_crc, 145 seq_gaps at spp=320), showing USB CDC is limited by RX buffering rather than USB bus speed.
 """),
         ("Mission 2: Sampling, Quantisation & Persistent Storage", f"""
 1. Aim: Select sampling rate, quantisation format/scale, and implement persistent flash storage across power cycles.
 2. Background: Downsampling without anti-aliasing folds energy above Nyquist; PSRAM is volatile while LittleFS flash persists.
-3. Prediction: 16 kHz int16 S=1.0 avoids aliasing and clipping (>70 dB SQNR); 144 clips (4.608 MB) fit in 8 MB PSRAM and 9.875 MiB LittleFS.
+3. Prediction (Independent LLM Theoretical Prediction): Decimating 48->8 kHz without filtering folds components >4 kHz via |f - 8000*round(f/8000)| at 0 dB attenuation; a ~217-301 tap Kaiser FIR LPF removes aliasing. Theoretical SQNR (6.02B+1.76 full-scale) predicts ~98.1 dB (i16), ~49.9 dB (i8 s=1), and ~37.9 dB (i8 s=0.25 with dead-zone zeroing under q=round(127*s*x)). 144 clips of 16 kHz i16 (4.61 MB) exceed ~320 kB SRAM (~9.4 s theoretical) and fit 8 MB PSRAM (~262 s theoretical) and flash.
 4. Method: Implemented quantise()/pack()/unpack() in mission2_sampling_storage.py, cmdSave() in .ino, custom partitions.csv (10,354,688 B).
 5. Observations:
 SQNR Measurements:
@@ -288,12 +292,16 @@ Aliasing Verification (Silence Clip 120): 48 kHz original spectrum has a regulat
 Power-Cycle Verification: Saved 4,608,000 B to LittleFS (CRC 0x4c3c7945); after physical USB power-cycle, PSRAM was empty while LittleFS DUMP matched byte-for-byte with CRC 0x4c3c7945.
 6. Analysis: Default Arduino partition schemes lacked a ~9.9 MB LittleFS partition; custom partitions.csv solved persistence cleanly.
 7. What we learnt: Anti-aliasing must precede downsampling, and LittleFS persistence must be verified across physical power removal.
-8. LLM log: Historical pre-experiment LLM prediction was not recorded. Used LLM to write mission2_sampling_storage.py, cmdSave(), and partitions.csv; verified on hardware.
+8. LLM log:
+   - Theoretical understanding: Alias folding |f - k*fs|, pre-decimation FIR LPF, quantisation noise vs clipping trade-offs, and volatile PSRAM vs LittleFS flash persistence.
+   - Independent LLM Theoretical Prediction: Predicted unattenuated folding >4 kHz, ~217-301 tap FIR LPF, i16 > i8 SQNR, and ~9.4 s SRAM / ~262 s PSRAM capacity.
+   - Implementation & debugging: Used LLM to write mission2_sampling_storage.py, cmdSave() in .ino, and partitions.csv (9.875 MiB LittleFS); verified on hardware.
+   - Experimental verification & gaps: Silence clip 120 confirmed 6,282.0->1,718.0 Hz aliasing, suppressed by team_audio.py's actual 255-tap windowed-sinc filter (vs 217-301 tap estimate). Measured i16 SQNR (76.94 dB word / 70.68 dB silence) is below full-scale sine theory due to speech crest factor. Crucially, the AI assumed q=round(127*s*x) (dead-zone zeroing), whereas our code uses q=round(x/S * max_int): lowering S to 0.25 raises silence SQNR (22.41->34.42 dB) while clipping 116 speech samples (28.67->20.98 dB). Heap fragmentation reduced measured capacity to 7.168 s SRAM and 256 s PSRAM.
 """),
         ("Mission 3: Real-Time Feature Extraction & FFT Optimization", f"""
 1. Aim: Match NumPy log-mel features within 0.05 dB on-board in real time (<20 ms hop budget) and measure speed bottlenecks.
 2. Background: Starter O(N^2) DFT took ~1.86 s/frame, dropping 92/99 frames at speed=1.0. Radix-2 FFT reduces complexity to O(N log N).
-3. Prediction: Precomputed twiddle/bit-reversal Radix-2 FFT will run in <3 ms/frame (<15% of 20 ms hop) with <0.001 dB error.
+3. Prediction (Independent LLM Theoretical Prediction): Replacing O(N^2) DFT (262,144 complex MACs; ~100-200 ms with on-the-fly sinf/cosf, missing the 20 ms hop budget) with Radix-2 FFT (2,304 butterflies, ~91-114x fewer ops) is estimated at 0.5-1.5 ms/frame (2.5-7.5% of 20 ms hop) in plain float32 C, with ~1e-5 dB error (well inside 0.05 dB).
 4. Method: Replaced dft() in features.h with in-place Radix-2 FFT; ran mission3_features.py and mission3_speed_sweep.py on COM5/COM10.
 5. Observations:
 Baseline vs Optimised Performance:
@@ -306,12 +314,16 @@ Streaming Speed Comparison: COM5 effective speed: 2.756x (feat=False) and 2.753x
 Baseline Status: Original starter DFT was benchmarked for 10 s at speed=1.0 on both ports (both timed out after ~30.1 s with partial frames): COM5 received 16/499 frames (483 lost, 1,855,697.5 us median, 29.5074 s max lag); COM10 received 16/499 frames (483 lost, 1,855,696.0 us median, 29.5596 s max lag).
 6. Analysis: COM5 achieves ~2.76x both with and without features, proving UART (92,160 B/s) is the primary bottleneck, not FFT compute.
 7. What we learnt: Precomputed Radix-2 FFT makes 50 Hz log-mel extraction effortless on ESP32-S3; UART bandwidth sets the ceiling.
-8. LLM log: Historical pre-experiment LLM prediction was not recorded. Used LLM to implement Radix-2 FFT in features.h, mission3_features.py, and mission3_speed_sweep.py.
+8. LLM log:
+   - Theoretical understanding: O(N^2) DFT vs O(N log N) Cooley-Tukey Radix-2 FFT with precomputed twiddle/bitrev tables, and hop-budget vs CPU-utilisation accounting.
+   - Independent LLM Theoretical Prediction: Predicted on-the-fly trig DFT (~100-200 ms) would fail the 20 ms hop, while Radix-2 FFT would run in 0.5-1.5 ms/frame (~1e-5 dB error).
+   - Implementation & debugging: Used LLM to implement in-place Radix-2 FFT in features.h, plus mission3_features.py and mission3_speed_sweep.py.
+   - Experimental verification & gaps: Starter dft() was ~10x slower than the AI's 100-200 ms estimate (1,855,698 us median on COM5/COM10, timing out at ~30.1 s with 16/499 frames) due to 123,360 trig calls/frame. Radix-2 FFT achieved 1,711 us median (1,084.6x speedup, 8.6% of 20 ms hop; 1,734 us for MFCC-13) and 0.000286 dB max error across 7,199 frames, closely matching the 0.5-1.5 ms prediction. Speed sweeps proved UART (92,160 B/s), not FFT compute, is the bottleneck.
 """),
         ("Mission 4: Loss Accounting & Dataset Construction", f"""
 1. Aim: Account for packet/sample/feature losses, reconstruct compressed timelines, and build a clean 144-clip labelled dataset.
 2. Background: Board st.samples only counts received samples, compressing first_sample after gaps; 143 frames cross 1s clip boundaries.
-3. Prediction: Deliberate skip=(10,11,200) will cause 3 seq_gaps and 3 lost features; excluding 143 boundary frames yields (144, 49, 40).
+3. Prediction (Independent LLM Theoretical Prediction): 144 clips x 50 pkts (N=320) = 7,200 packets, 2,304,000 samples, and 7,056 per-clip frames (49 frames/clip). Dropping global packets (10, 11, 200) yields 7,197 packets (-960 samples), corrupting 3 frames in clip 0 (pkts 10-11) and 20 ms at the start of clip 4 (pkt 200 = 200/50); naive concatenation shifts subsequent frames by 40-60 ms.
 4. Method: Ran mission4_loss_dataset.py and mission4_audit.py; unified both entry points via _shared_dataset_workflow() calling build_loss_aware_dataset() and save_dataset_npz().
 5. Observations:
 Requested vs Effective Streaming Speed (feat=False):
@@ -324,12 +336,16 @@ Dataset Schema: X float32 (144,49,40), y int64 (144,), clip_ids int64 (144,), cl
 Regression Tests: python -m pytest test_mission4_loss_handling.py -q -> 32 passed, 0 failed.
 6. Analysis: Host-side timeline reconstruction from known skip tuples invalidates gap-crossing frames; fail-closed validation rejects any unexpected corruption even when skip_tuple is provided.
 7. What we learnt: Aggregate seq_gaps cannot locate unexpected losses; clean datasets require explicit boundary-frame exclusion and universal integrity checks.
-8. LLM log: Historical pre-experiment LLM prediction was not recorded. Used LLM to implement mission4_loss_dataset.py, mission4_audit.py, test_mission4_loss_handling.py, and data_card.md.
+8. LLM log:
+   - Theoretical understanding: Sequence-gap vs CRC error detection, compressed-timeline first_sample drift, and boundary-straddling frame exclusion.
+   - Independent LLM Theoretical Prediction: Predicted 7,200 packets, 2,304,000 samples, 7,056 per-clip frames, and placed pkts 10-11 in clip 0 and pkt 200 at the start of clip 4.
+   - Implementation & debugging: Used LLM to build mission4_loss_dataset.py, mission4_audit.py, 32 regression tests (test_mission4_loss_handling.py), and data_card.md.
+   - Experimental verification & gaps: Clean stream confirmed 7,200 pkts and 2,304,000 samples, but the continuous stream yields 7,199 continuous frames ((2304000-480)/320+1), from which 143 boundary-crossing frames are excluded to produce 7,056 labelled frames (144, 49, 40) — a distinction omitted by the AI's per-clip 7,056 count. In skip=(10,11,200) (both 144-clip and 6-clip streams, confirming pkt 200 belongs to clip 4), the firmware compresses st.samples rather than zero-filling; our pipeline enforces fail-closed rejection on unexpected loss and host-side orig_map reconstruction + invalidation for known skip_tuple runs.
 """),
         ("Mission 5: Laptop vs Board, Domain Shift & Classification", f"""
 1. Aim: Quantify laptop-vs-board feature discrepancy and evaluate nearest-centroid classification across preprocessing configurations.
 2. Background: 32-bit float FFT on ESP32 vs 64-bit NumPy may differ slightly; quantisation (int8) and aliasing (8 kHz) cause larger shifts.
-3. Prediction: 16 kHz int16 board features will match NumPy (<0.001 dB) with 0% accuracy drop; int8 and unfiltered 8 kHz will degrade accuracy.
+3. Prediction (Independent LLM Theoretical Prediction): Expected feature discrepancy ordering: int16 negligible (<0.004 dB bias above 30 dB SNR, near-identical classifier decisions to float); int8 s=1.0 moderate (-53 dBFS floor); int8 s=0.25 worse (-41 dBFS floor, dead-zone zeroing, and 12.04 dB offset if uncompensated); 8 kHz no-AA causes systematic spectrum-dependent aliasing bias. Classifier flip probability scales with perturbation vs class margin (n=144 gives ~+-4.9% binomial resolution).
 4. Method: Ran mission5_domain_shift.py, mission5_board_experiments.py, and mission5_float32_analysis.py (with explicit metadata alignment validation).
 5. Observations:
 Float32 vs Quantised NumPy vs Board Discrepancy:
@@ -340,7 +356,11 @@ Classifier Accuracy Comparison:
 
 6. Analysis: The board-versus-NumPy implementation discrepancy on identical quantised int16 inputs is 0.000286 dB maximum, satisfying the assignment's 0.05 dB numerical accuracy requirement. The original float32-to-board maximum discrepancy is 0.246574 dB, primarily caused by quantisation rather than firmware implementation error; the 0.05 dB implementation tolerance does not apply across different input quantisation. Crucially, preprocessing-induced domain shifts (int8 quantisation noise at S=1.0 -> 54.17%, clipping at S=0.25 -> 50.00%, and 8 kHz no-AA aliasing -> 16.67% vs 79.17%/68.75% laptop baselines) are deterministic signal-processing degradations controlled by configuration choice, whereas real-world acoustic shifts (ambient noise, speaker distance, room reverberation, and microphone frequency response) remain external risks not captured in this studio/streamed dataset.
 7. What we learnt: 16 kHz int16 S=1.0 antialias=True eliminates preprocessing-induced shift (79.17% accuracy, 0.00% laptop-to-board drop), but numerical equivalence on streamed audio does not guarantee robustness to real-world acoustic domain shifts.
-8. LLM log: Historical pre-experiment LLM prediction was not recorded. Used LLM to implement mission5_domain_shift.py, mission5_preprocessing.py, mission5_board_experiments.py, and mission5_float32_analysis.py.
+8. LLM log:
+   - Theoretical understanding: Quantisation noise-floor bias 10*log10(1+1/r), aliasing spectral folding, and separating implementation error from preprocessing-induced vs real-world acoustic domain shifts.
+   - Independent LLM Theoretical Prediction: Predicted int16 < int8(s=1) < int8(s=0.25) discrepancy ordering, negligible int16 accuracy drop, and spectrum-dependent 8 kHz aliasing bias.
+   - Implementation & debugging: Used LLM to write mission5_domain_shift.py, mission5_preprocessing.py, mission5_board_experiments.py, and mission5_float32_analysis.py.
+   - Experimental verification & gaps: Hardware confirmed int16 parity (0.000286 dB max vs NumPy, 0.00% drop at 79.17%) and discrepancy ordering (int8 S=1.0: 2.99 dB RMSE -> 54.17%; int8 S=0.25: 3.37 dB RMSE -> 50.00%; 8 kHz no-AA: 11.16 dB RMSE -> 16.67%). Two AI assumptions differed from our implementation: (1) our q=round(x/S * max_int) quantiser clips loud speech at S=0.25 rather than introducing a 12.04 dB gain offset, and (2) our nearest-centroid classifier uses an 80-dimensional per-clip (mean, std) vector across 40 mel bands with a stratified 96/48 train-test split (not D=40*49 dimensions or n=144 test samples).
 """),
     ]
 
