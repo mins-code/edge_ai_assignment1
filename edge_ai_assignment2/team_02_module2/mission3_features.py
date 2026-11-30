@@ -280,10 +280,17 @@ def main():
         print(full_summary)
         save_csv(OUT_DIR / "full_144_clips_realtime.csv", [full_summary])
 
-        # Baseline vs Optimized Computation Time Graph
+        # Baseline vs Optimized Computation Time Graph (values read from result files)
+        base_csv = OUT_DIR / "baseline_perf.csv"
+        if base_csv.exists():
+            with base_csv.open("r", encoding="utf-8") as f:
+                base_vals = [float(r["compute_median_us"]) for r in csv.DictReader(f)]
+            base_ms = float(np.median(base_vals)) / 1000.0
+        else:
+            base_ms = 0.0
         fig, ax = plt.subplots(figsize=(6.5, 4.2))
         labels = ["Baseline (DFT)", "Optimized (Radix-2 FFT)", "Optimized (MFCC-13)"]
-        vals = [1855.7, 1.711, float(np.median([r["compute_median_us"] for r in mfcc_rows])) / 1000.0]
+        vals = [base_ms, full_summary["compute_median_us"] / 1000.0, float(np.median([r["compute_median_us"] for r in mfcc_rows])) / 1000.0]
         bars = ax.bar(labels, vals, color=["tab:red", "tab:green", "tab:blue"])
         ax.set_yscale("log")
         ax.axhline(20.0, color="black", linestyle="--", label="20 ms Hop Budget (Log-Mel)")

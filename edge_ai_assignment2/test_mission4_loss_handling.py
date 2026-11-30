@@ -671,3 +671,35 @@ def test_29_controlled_skip_with_uart_errors_rejected():
     with pytest.raises(RuntimeError, match="uart_errors"):
         build_loss_aware_dataset(gf, fs, fn, brd, r, clips, exp_samp,
                                   skip_tuple=(10,))
+
+
+# ---------------------------------------------------------------------------
+# T33: Post-gap clip labels and frame indices remain aligned after skip
+# ---------------------------------------------------------------------------
+def test_33_post_gap_clip_labels_and_frame_indices():
+    """Post-gap frames must map to exact clip slots and reference values after skip."""
+    skip_tuple = (10, 49, 150)
+    gf, fs, fn, brd, r, clips, exp_samp = _make_controlled_skip_stream(
+        n_clips=6, skip_tuple=skip_tuple)
+    # Build an unskipped clean reference stream to compare exact post-gap feature values
+    gf_clean, _, _, _, _, _, _ = _make_controlled_skip_stream(n_clips=6, skip_tuple=())
+
+    res = build_loss_aware_dataset(
+        gf, fs, fn, brd, r, clips, exp_samp, skip_tuple=skip_tuple)
+    X = res["X"]
+    occupied = res["occupied"]
+
+    assert res["boundary_invalid"] == 3  # pkts 49 (0->1) and 150 (2->3) already fail contiguity as gap_invalid
+    assert res["gap_invalid"] >= 3
+    # Clip 0 post-gap frames (fi in 12..47, before pkt 49 at samples 15680..15999)
+    for fi in range(12, 48):
+        assert occupied[0, fi], f"Expected clip 0 frame {fi} occupied"
+        assert np.allclose(X[0, fi], gf_clean[fi]), f"Clip 0 frame {fi} shifted"
+
+    # Post-gap clips 1, 2, 4, 5 (clip 3 has pkt 150 at samples 48000..48319 -> fi=0)
+    for ci in (1, 2, 4, 5):
+        assert occupied[ci].all(), f"Expected clip {ci} fully occupied"
+        for fi in range(49):
+            orig_global_idx = ci * (FS // HOP) + fi
+            assert np.allclose(X[ci, fi], gf_clean[orig_global_idx]), (
+                f"Clip {ci} frame {fi} misaligned after gap")

@@ -153,7 +153,7 @@ Hardware: ESP32-S3-DevKitC-1 N16R8 (240 MHz, 16 MB Flash, 8 MB PSRAM)
             ["COM5 (UART)", "115,200", "11,358", "11,588", "0.35x"],
             ["COM5 (UART)", "921,600", "89,611", "91,432", "2.80x"],
             ["COM5 (UART)", "2,000,000", "184,745", "188,498", "5.77x"],
-            ["COM10 (USB)", "115,200*", "379,419*", "387,126*", "11.86x* (errors)"],
+            ["COM10 (USB)", "N/A (USB CDC)*", "379,419*", "387,126*", "11.86x* (errors)"],
         ],
     )
     m1_pkt = _format_table(
@@ -266,7 +266,7 @@ Real-Time Feasibility:
 {m1_rt}
 
 6. Analysis: UART is bounded by 92,160 B/s; COM10 native USB is faster but overflows RX buffers at speed=0 without pacing.
-   * COM10 115,200 baud row marked with asterisk: all_integrity_ok=False (100 bad_crc, 145 seq_gaps); throughput figures are unreliable and shown for reference only.
+   * COM10 (Native USB CDC, baud-agnostic) row marked with asterisk: all_integrity_ok=False (100 bad_crc, 145 seq_gaps); throughput figures are unreliable and shown for reference only.
    Wire B/s = payload B/s + (1 packet per 20 ms) × 13 B framing = payload + 650 B/s for spp=320 i16 at 16 kHz.
 7. What we learnt: COM5 at 921,600 baud with spp=320 balances 2.0% overhead and 20 ms latency reliably.
 8. LLM log:

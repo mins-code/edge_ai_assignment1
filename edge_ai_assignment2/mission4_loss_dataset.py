@@ -586,11 +586,15 @@ def run_multiclass_loss_alignment() -> dict:
 
     got = r["features"]
     fsamp = np.asarray(r["first_sample"], dtype=np.int64)
+    if len(got) == 0 or len(got) != len(fsamp):
+        raise ValueError(f"Invalid stream output: len(features)={len(got)}, len(first_sample)={len(fsamp)}")
     frame_rows = []
     valid_errs = []
     gap_invalid = 0
     boundary_invalid = 0
     for i, s0 in enumerate(fsamp):
+        if s0 < 0 or s0 + WIN - 1 >= len(orig_map):
+            raise IndexError(f"Sample offset out of bounds: s0={s0}, len(orig_map)={len(orig_map)}")
         orig_start = int(orig_map[s0])
         orig_end = int(orig_map[s0 + WIN - 1])
         is_contiguous = (orig_end - orig_start == WIN - 1)
@@ -601,8 +605,13 @@ def run_multiclass_loss_alignment() -> dict:
         elif crosses_boundary:
             boundary_invalid += 1
         c_idx = orig_start // FS
+        if not (0 <= c_idx < len(sel_clips)):
+            raise IndexError(f"Clip index out of bounds: c_idx={c_idx}, n_clips={len(sel_clips)}")
         cid, lab = sel_clips[c_idx]
-        err_db = float(np.max(np.abs(got[i] - ref[orig_start // HOP]))) if is_contiguous else float("nan")
+        ref_idx = orig_start // HOP
+        if is_contiguous and not (0 <= ref_idx < len(ref)):
+            raise IndexError(f"Reference frame index out of bounds: ref_idx={ref_idx}, len(ref)={len(ref)}")
+        err_db = float(np.max(np.abs(got[i] - ref[ref_idx]))) if is_contiguous else float("nan")
         if valid:
             valid_errs.append(err_db)
         frame_rows.append({
@@ -617,6 +626,8 @@ def run_multiclass_loss_alignment() -> dict:
             "label": lab if valid else "INVALID",
             "max_abs_err_db": round(err_db, 6) if np.isfinite(err_db) else "",
         })
+    if not valid_errs:
+        raise RuntimeError("No valid frames remained after multiclass loss alignment")
     save_csv(OUT_DIR / "multiclass_loss_frames.csv", frame_rows)
     summary = {
         "skip": str(skip_tuple),

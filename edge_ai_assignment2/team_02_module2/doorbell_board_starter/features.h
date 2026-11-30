@@ -1,13 +1,13 @@
-// features.h -- the board's feature pipeline (Module 2 starter)
+// features.h -- the board's feature pipeline (Module 2, Radix-2 FFT optimized)
 // It follows the definition in your handout exactly:
 //   frame -> Hann (symmetric, numpy.hanning) -> zero-pad to nfft -> |FFT|^2 / nfft
 //   -> HTK mel triangles, 20 Hz .. fs/2 -> 10*log10(max(m,1e-10)) -> optional DCT-II (ortho)
 // Pure C++, no Arduino calls, so it also compiles on a laptop for testing.
 //
-// It is CORRECT but written the slow, textbook way (see dft() at the bottom).
-// Mission 3: measure how long compute() takes on the board, decide whether that is
-// fast enough, and if not, make it faster without changing a single output number
-// by more than about 0.05 dB. Ask an LLM for hints, not code, and log what you asked.
+// Optimized in Mission 3: replaced the original O(N^2) dft() implementation
+// (preserved in Git history at commit 176dbd6) with an in-place Radix-2
+// Cooley-Tukey FFT using precomputed twiddle (tw_cos, tw_sin) and bitrev tables
+// in begin(), keeping all outputs within 0.05 dB of the NumPy reference.
 #pragma once
 #include <math.h>
 #include <stdint.h>

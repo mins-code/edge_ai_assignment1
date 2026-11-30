@@ -94,6 +94,41 @@ def main():
             "rmse_db": round(float(np.sqrt(np.mean(d ** 2))), 6),
         })
     save_csv(OUT_DIR / "domain_shift_metrics.csv", ds_rows)
+
+    # Per-band and per-clip discrepancy CSVs
+    band_rows = []
+    for b_idx in range(diff.shape[2]):
+        dband = diff[:, :, b_idx]
+        band_rows.append({
+            "mel_band": b_idx,
+            "max_abs_err_db": round(float(np.max(dband)), 6),
+            "mean_abs_err_db": round(float(np.mean(dband)), 6),
+            "rmse_db": round(float(np.sqrt(np.mean(dband ** 2))), 6),
+        })
+    save_csv(OUT_DIR / "per_band_discrepancy.csv", band_rows)
+
+    clip_rows = []
+    for i in range(diff.shape[0]):
+        dclip = diff[i]
+        clip_rows.append({
+            "clip_id": int(cids_b[i]),
+            "class": classes[int(yb[i])],
+            "max_abs_err_db": round(float(np.max(dclip)), 6),
+            "mean_abs_err_db": round(float(np.mean(dclip)), 6),
+            "rmse_db": round(float(np.sqrt(np.mean(dclip ** 2))), 6),
+        })
+    save_csv(OUT_DIR / "per_clip_discrepancy.csv", clip_rows)
+
+    # Domain shift heatmap
+    fig, ax = plt.subplots(figsize=(8, 4))
+    im = ax.imshow(np.mean(diff, axis=1).T, aspect="auto", origin="lower", cmap="magma")
+    ax.set_xlabel("Clip Index (0..143)")
+    ax.set_ylabel("Mel Band (0..39)")
+    ax.set_title("Mission 5: Mean |Board - NumPy| Discrepancy (dB)")
+    fig.colorbar(im, ax=ax, label="Mean |Δ| (dB)")
+    fig.tight_layout()
+    fig.savefig(OUT_DIR / "domain_shift_heatmaps.png", dpi=150)
+    plt.close(fig)
     print("=== Domain Shift (Board vs NumPy) ===")
     print("Overall max:", round(float(np.max(diff)), 6), "mean:", round(float(np.mean(diff)), 6),
           "rmse:", round(float(np.sqrt(np.mean(diff ** 2))), 6))
@@ -108,6 +143,14 @@ def main():
         te_idx.extend(perm[16:])
     tr_idx, te_idx = np.array(tr_idx), np.array(te_idx)
     assert len(set(tr_idx) & set(te_idx)) == 0
+
+    (OUT_DIR / "train_test_split.json").write_text(json.dumps({
+        "seed": SEED,
+        "train_per_class": 16,
+        "test_per_class": 8,
+        "train_clip_ids": [int(cids_b[i]) for i in tr_idx],
+        "test_clip_ids": [int(cids_b[i]) for i in te_idx],
+    }, indent=2), encoding="utf-8")
 
     Fb = clip_features_mean_std(Xb)
     Fn = clip_features_mean_std(Xn)
@@ -140,6 +183,15 @@ def main():
 
     save_csv(OUT_DIR / "classifier_eval.csv", eval_rows)
     save_csv(OUT_DIR / "test_predictions.csv", pred_rows)
+
+    mu_n, sd_n, cent_n = fit_nearest_centroid(Fn[tr_idx], yn[tr_idx], n_classes)
+    mu_b, sd_b, cent_b = fit_nearest_centroid(Fb[tr_idx], yb[tr_idx], n_classes)
+    np.savez_compressed(
+        OUT_DIR / "classifier_model.npz",
+        mu_numpy=mu_n, sd_numpy=sd_n, centroids_numpy=cent_n,
+        mu_board=mu_b, sd_board=sd_b, centroids_board=cent_b,
+        classes=np.array(classes),
+    )
 
     # Plots
     fig, ax = plt.subplots(figsize=(7, 4))

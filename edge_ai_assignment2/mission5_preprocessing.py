@@ -347,21 +347,27 @@ def update_summary(results, diff_rows):
         matches = [r["accuracy"] for r in results if r["label"] == label]
         return matches[0] if matches else None
 
+    def fmt_acc(label):
+        val = acc_for(label)
+        return f"{val:.4f}" if val is not None else "N/A"
+
+    c2_max_err = next((d["max_abs_err_db"] for d in diff_rows if "C2" in d["comparison"] or "Board vs NumPy" in d["comparison"]), 0.0)
+
     addendum = f"""
 
 ## 4. Preprocessing Comparisons (`preprocessing_heatmaps.png`, `preprocessing_accuracy.png`)
 
 ### C1: float32 laptop features vs int16-board features
 Laptop features computed from raw `float64` audio (no quantisation) vs board features from `int16` audio.
-- Same-domain (f32→f32): `{acc_for('C1_f32_to_f32') or '?':.4f}` accuracy
-- Cross-domain (f32 train → board test): `{acc_for('C1_f32_to_board') or '?':.4f}` accuracy
+- Same-domain (f32→f32): `{fmt_acc('C1_f32_to_f32')}` accuracy
+- Cross-domain (f32 train → board test): `{fmt_acc('C1_f32_to_board')}` accuracy
 - Quantisation from float64 to int16 at S=1.0 preserves features; the 76.94 dB SQNR means rounding
   noise is negligible relative to inter-class variation.
 
 ### C2: Board vs NumPy on identical quantized samples (implementation discrepancy)
 Both pipelines receive exactly the same int16 samples. Any difference is pure numerical implementation
 (float32 Radix-2 FFT on board vs double-precision NumPy FFT, Hann window coefficients, mel filter rounding).
-- Max |Δ| = **0.000286 dB** — below any perceptible threshold and well under the 0.05 dB limit.
+- Max |Δ| = **{c2_max_err:.6f} dB** — below any perceptible threshold and well under the 0.05 dB limit.
 - Same-domain and cross-domain accuracies are **identical** (79.17%), confirming the implementation
   discrepancy is harmless for this classifier.
 
@@ -407,7 +413,7 @@ Lower sampling rate reduces data rate by 2× but introduces aliasing without the
   but meaningfully wider spectral content captured at the same NFFT/window ratio.
 - **Aliasing ≠ quantisation error:** aliasing distorts frequency content by folding; quantisation
   adds uniform broadband noise proportional to the step size. These are independent effects.
-- **Cross-domain stability:** The 0.000286 dB board-vs-numpy discrepancy at 16 kHz int16 produces
+- **Cross-domain stability:** The {c2_max_err:.6f} dB board-vs-numpy discrepancy at 16 kHz int16 produces
   **zero cross-domain accuracy drop**, making the board features perfectly interchangeable with
   NumPy features for this classifier.
 - **Conclusion:** 16 kHz int16 S=1.0 antialias=True is the optimal balance of SQNR, frequency
