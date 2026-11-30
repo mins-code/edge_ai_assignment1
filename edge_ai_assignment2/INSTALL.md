@@ -83,8 +83,9 @@ python demo_live.py --phase stream_save
 
 > **Power-cycle required between demo phases:**
 > After `stream_save` completes (the `SAVE` command finishes writing to LittleFS), physically
-> disconnect and reconnect the USB cable to cut power to the board. Wait at least 3 seconds
-> before proceeding. This clears PSRAM and proves that flash storage persists across power loss.
+> disconnect **both USB-C cables** (UART/COM and Native USB) and reconnect them to cut power
+> to the board. Wait at least 3 seconds before proceeding. This clears PSRAM and proves that
+> flash storage persists across power loss.
 
 ```powershell
 python demo_live.py --phase verify

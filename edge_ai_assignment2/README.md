@@ -172,8 +172,9 @@ likely to break your design.
 
 **Recorded demonstration (5–8 minutes, Google Drive):** record streaming all 144 clips with
 your memo's settings (`python demo_live.py --phase stream_save`), `SAVE` to LittleFS,
-physical USB unplug and replug (power-cycle), `python demo_live.py --phase verify` (`dump`
-and CRC check), and show your loss counts and dataset.
+physically disconnecting **both USB-C cables** (UART and Native USB) and reconnecting to
+power-cycle the board, `python demo_live.py --phase verify` (`dump` and CRC check), and
+show your loss counts and dataset.
 
 ---
 

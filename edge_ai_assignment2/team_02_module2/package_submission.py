@@ -346,16 +346,16 @@ Regression Tests: python -m pytest test_mission4_loss_handling.py -q -> 32 passe
 1. Aim: Quantify laptop-vs-board feature discrepancy and evaluate nearest-centroid classification across preprocessing configurations.
 2. Background: 32-bit float FFT on ESP32 vs 64-bit NumPy may differ slightly; quantisation (int8) and aliasing (8 kHz) cause larger shifts.
 3. Prediction (Independent LLM Theoretical Prediction): Expected feature discrepancy ordering: int16 negligible (<0.004 dB bias above 30 dB SNR, near-identical classifier decisions to float); int8 s=1.0 moderate (-53 dBFS floor); int8 s=0.25 worse (-41 dBFS floor, dead-zone zeroing, and 12.04 dB offset if uncompensated); 8 kHz no-AA causes systematic spectrum-dependent aliasing bias. Classifier flip probability scales with perturbation vs class margin (n=144 gives ~+-4.9% binomial resolution).
-4. Method: Ran mission5_domain_shift.py, mission5_board_experiments.py, and mission5_float32_analysis.py (with explicit metadata alignment validation).
+4. Method: Ran mission5_domain_shift.py, mission5_board_experiments.py, and mission5_float32_analysis.py (with explicit metadata alignment validation); per-band and per-class discrepancies were exported to per_band_discrepancy.csv, float32_board_per_band.csv, float32_board_per_class.csv, board_experiments_per_band.csv, and board_experiments_per_class.csv. Supplementary offline simulations (C1-C5) are stored separately in preprocessing_comparison.csv.
 5. Observations:
 Float32 vs Quantised NumPy vs Board Discrepancy:
 {m5_f32}
 
-Classifier Accuracy Comparison:
+Hardware Classifier Accuracy Comparison (classifier_eval.csv & board_experiments_classifier.csv):
 {m5_cls}
 
-6. Analysis: The board-versus-NumPy implementation discrepancy on identical quantised int16 inputs is 0.000286 dB maximum, satisfying the assignment's 0.05 dB numerical accuracy requirement. The original float32-to-board maximum discrepancy is 0.246574 dB, primarily caused by quantisation rather than firmware implementation error; the 0.05 dB implementation tolerance does not apply across different input quantisation. Crucially, preprocessing-induced domain shifts (int8 quantisation noise at S=1.0 -> 54.17%, clipping at S=0.25 -> 50.00%, and 8 kHz no-AA aliasing -> 16.67% vs 79.17%/68.75% laptop baselines) are deterministic signal-processing degradations controlled by configuration choice, whereas real-world acoustic shifts (ambient noise, speaker distance, room reverberation, and microphone frequency response) remain external risks not captured in this studio/streamed dataset.
-7. What we learnt: 16 kHz int16 S=1.0 antialias=True eliminates preprocessing-induced shift (79.17% accuracy, 0.00% laptop-to-board drop), but numerical equivalence on streamed audio does not guarantee robustness to real-world acoustic domain shifts.
+6. Analysis: The board-versus-NumPy implementation discrepancy on identical quantised int16 inputs is 0.000286 dB maximum, satisfying the assignment's 0.05 dB numerical accuracy requirement. The original float32-to-board maximum discrepancy is 0.246574 dB, primarily caused by quantisation rather than firmware implementation error; the 0.05 dB implementation tolerance does not apply across different input quantisation. Crucially, preprocessing-induced domain shifts (int8 quantisation noise at S=1.0 -> 54.17%, clipping at S=0.25 -> 50.00%, and 8 kHz no-AA aliasing -> 16.67% vs 79.17%/68.75% laptop baselines) are deterministic signal-processing degradations controlled by configuration choice, whereas real-world acoustic shifts (ambient noise, speaker distance, room reverberation, and microphone frequency response) remain external risks not captured in this studio/streamed dataset. Supplementary offline runs (preprocessing_comparison.csv: C3_i8s1_to_board 56.25%, C4_i8s025_to_board 60.42%) follow the same downward trend.
+7. What we learnt: 16 kHz int16 S=1.0 antialias=True minimizes preprocessing-induced domain shift (0.246574 dB max vs float32, 0.000286 dB max vs quantised NumPy, 0.00% classifier drop at 79.17%) rather than completely eliminating numerical differences; numerical parity on streamed audio does not guarantee robustness to real-world acoustic domain shifts.
 8. LLM log:
    - Theoretical understanding: Quantisation noise-floor bias 10*log10(1+1/r), aliasing spectral folding, and separating implementation error from preprocessing-induced vs real-world acoustic domain shifts.
    - Independent LLM Theoretical Prediction: Predicted int16 < int8(s=1) < int8(s=0.25) discrepancy ordering, negligible int16 accuracy drop, and spectrum-dependent 8 kHz aliasing bias.
@@ -388,23 +388,24 @@ Classifier Accuracy Comparison:
             ("results/mission5/board_experiments_heatmaps.png", "Figure 5.2: Board Preprocessing Heatmaps (int8 S=1, int8 S=0.25, 8 kHz no-AA)"),
         ]),
         ("Mission 5 Figures: Classifier Accuracy & Confusion Matrices", [
-            ("results/mission5/preprocessing_accuracy.png", "Figure 5.3: Nearest-Centroid Accuracy Across Configurations"),
+            ("results/mission5/board_classifier_accuracy.png", "Figure 5.3: Hardware Classifier Accuracy (board_experiments_classifier.csv + int16 baseline)"),
             ("results/mission5/confusion_matrices.png", "Figure 5.4: Confusion Matrices (NumPy vs Board)"),
         ]),
     ]
 
     reflections = """
-INDIVIDUAL TEAM MEMBER ROLE REFLECTIONS (Team 02 — Edge Experts)
-Roles rotated across Missions 1-5; all firmware, experiments, and analyses were jointly reviewed.
+TEAM REFLECTIONS & ROLE ASSIGNMENTS (Team 02 — Edge Experts)
+Team members (from TEAMS.csv):
+- Ajay Balaji Srinivas
+- Anika U Bhat
+- Atul Roshan Naik
+- Sahasra Vankadara
 
-- Ajay Balaji Srinivas (Builder): Configured custom partitions.csv (9.875 MiB LittleFS),
-  implemented cmdSave() in doorbell_board_starter.ino, and built the Radix-2 FFT in features.h.
-- Anika U Bhat (Measurer): Executed COM5/COM10 throughput, SQNR, aliasing, 6-class accuracy,
-  MFCC-13, speed-sweep, and 144-clip hardware streaming benchmarks.
-- Atul Roshan Naik (Skeptic): Audited compressed timelines, boundary-frame exclusion (143 frames),
-  fail-closed loss validation (32 regression tests), and preprocessing vs real-world domain shifts.
-- Sahasra Vankadara (Scribe): Compiled the 8-heading mission records, dataset data card,
-  one-page client commitment memo, LLM usage logs, and reproducibility documentation.
+Mission-wise role assignments (Missions 1-5: Builder, Measurer, Skeptic, Scribe):
+Individual per-mission role rotation logs were not recorded in the project repository and are
+therefore not fabricated here. All firmware (partitions.csv, cmdSave() in .ino, Radix-2 FFT in
+features.h), hardware benchmarks (COM5/COM10), validation tests (32 pytest cases), dataset
+construction, and documentation were completed and reviewed collaboratively by Team 02.
 
 REPRODUCIBILITY & RECORDED DEMONSTRATION INSTRUCTIONS (GitHub + PDF + 5-8 min Google Drive Video)
 1. Install Python dependencies: pip install -r requirements.txt
@@ -414,7 +415,8 @@ REPRODUCIBILITY & RECORDED DEMONSTRATION INSTRUCTIONS (GitHub + PDF + 5-8 min Go
 3. Run offline verification: python -m pytest test_mission4_loss_handling.py -q (32 passed).
 4. Record the 5-8 minute Google Drive demonstration on COM5:
    a) python demo_live.py --phase stream_save  (streams 144 clips, feat=True, store=psram, SAVE)
-   b) Physically unplug and replug USB cable (wait >= 3 s) to power-cycle PSRAM.
+   b) Physically disconnect BOTH USB-C cables (UART and Native USB) and reconnect (wait >= 3 s)
+      to power-cycle the board and clear PSRAM.
    c) python demo_live.py --phase verify       (verifies CRC 0x4c3c7945 and byte-for-byte DUMP)
 5. Regenerate this PDF report: python package_submission.py -> team_02_module2_report.pdf
 """

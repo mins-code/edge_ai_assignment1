@@ -6,7 +6,17 @@
 
 ## 2. Classes, Clip Counts & Class Balance
 - **Six classes:** `['on', 'off', 'stop', 'go', '_unknown', '_silence']`.
-- **Clip count:** **144** one-second clips total, **24 clips per class** (perfectly balanced).
+- **Clip & frame counts:** **144** one-second clips total (**24 clips per class**) and **7,056** clean within-clip feature frames (**1,176 frames per class**, 49 frames/clip):
+
+| Class | Clips | Within-Clip Feature Frames |
+|---|---:|---:|
+| `on` | 24 | 1,176 |
+| `off` | 24 | 1,176 |
+| `stop` | 24 | 1,176 |
+| `go` | 24 | 1,176 |
+| `_unknown` | 24 | 1,176 |
+| `_silence` | 24 | 1,176 |
+| **Total** | **144** | **7,056** |
 
 ## 3. Sampling & Quantisation Settings
 - **Sampling rate:** `16,000 Hz`, `antialias=True` (255-tap windowed-sinc low-pass filter).
