@@ -73,9 +73,9 @@ Open `doorbell_board_starter/doorbell_board_starter.ino` in Arduino IDE and clic
 
 ---
 
-## 4. Live Demonstration
+## 4. Recorded Demonstration (5–8 Minutes, Google Drive)
 
-Run the integrated demonstration (requires board on COM5):
+Record a 5–8 minute Google Drive demonstration video running the two-phase verification (requires board on COM5):
 
 ```powershell
 python demo_live.py --phase stream_save
@@ -104,19 +104,20 @@ Expected output: `PASS — flash CRC matches, all 7199 feature frames received`.
 | M5 preprocessing | `python mission5_preprocessing.py` | No |
 | M5 float32 analysis | `python mission5_float32_analysis.py` | No |
 | M5 board experiments | `python mission5_board_experiments.py` | Yes (COM5) |
-| Package submission | `python package_submission.py` | No |
+| Generate PDF report | `python package_submission.py` | No |
 
 ---
 
-## 6. Submission Packaging
+## 6. Final Submission Deliverables (GitHub + PDF + Google Drive Video)
 
 ```powershell
 python package_submission.py
 ```
 
 Outputs:
-- `team_02_module2_report.pdf` — multi-mission report with figures and tables
-- `team_02_module2.zip` — full submission archive
+- `team_02_module2_report.pdf` — single comprehensive PDF report (commitment memo, 5 mission records with 8 headings, figures, tables, data card, and team reflections)
 
-The packaging script verifies ZIP integrity, checks all mandatory files, runs `testzip()`,
-and validates both NPZ datasets (shape, fields, NaN/Inf).
+Submission consists of:
+1. This GitHub repository (source code, firmware, datasets, and results)
+2. `team_02_module2_report.pdf`
+3. A 5–8 minute recorded Google Drive demonstration video (no ZIP archive or live evaluation required)

@@ -146,18 +146,19 @@ Stream with `feat=False, store="none"` so the board only receives.
 
 ## 4. What to hand in
 
-**Last date of submission: Monday, 30 November 2026.** How to submit will be announced.
-Put everything in one folder named `team_NN_module2/` and zip it.
+**Last date of submission: Monday, 30 November 2026.**
+Submit via **GitHub repository** + **one PDF report** (`team_02_module2_report.pdf`) + a **5–8 minute recorded Google Drive demonstration** (no ZIP submission or live evaluation required).
 
 | # | Item | Format |
 |---|---|---|
-| 1 | Mission records for Missions 1 to 5, each using the eight headings below | PDF |
-| 2 | All your Python code | `.py` or `.ipynb` |
-| 3 | Your finished board sketch (`.ino` + `features.h`) and the Tools settings you used | folder |
-| 4 | Your dataset | `.npz` or `.csv` |
-| 5 | The data card | inside the PDF or as `data_card.md` |
+| 1 | Mission records for Missions 1 to 5, each using the eight headings below | PDF (`team_02_module2_report.pdf`) |
+| 2 | All your Python code | `.py` in GitHub repo |
+| 3 | Your finished board sketch (`.ino` + `features.h` + `partitions.csv`) and the Tools settings you used | `doorbell_board_starter/` in GitHub repo |
+| 4 | Your dataset | `.npz` (`results/mission4/`) in GitHub repo |
+| 5 | The data card | inside the PDF and `results/mission4/data_card.md` |
 | 6 | The one-page commitment memo to the client | inside the PDF |
 | 7 | LLM log and team reflection (who held which role in each mission) | inside the PDF |
+| 8 | Recorded hardware demonstration (5–8 minutes) | Google Drive video link |
 
 **The eight headings for every mission record:**
 1. Aim · 2. Background · 3. Prediction · 4. Method · 5. Observations · 6. Analysis · 7. What we learnt · 8. LLM log
@@ -169,10 +170,10 @@ settings, compute time against its budget, and bytes per second sent back; what 
 how you know; the laptop-vs-board difference and whether it matters; and the one thing most
 likely to break your design.
 
-**Live run and live check:** on the day, stream all 144 clips with your memo's settings,
-`SAVE`, unplug and replug, `dump` and check the CRC, and show your loss counts and dataset.
-Then any one of you will be asked how the design changes when one number changes. Everyone
-must be able to answer without a laptop.
+**Recorded demonstration (5–8 minutes, Google Drive):** record streaming all 144 clips with
+your memo's settings (`python demo_live.py --phase stream_save`), `SAVE` to LittleFS,
+physical USB unplug and replug (power-cycle), `python demo_live.py --phase verify` (`dump`
+and CRC check), and show your loss counts and dataset.
 
 ---
 

@@ -1,7 +1,7 @@
 """
-package_submission.py -- Generate final 8-heading PDF report with embedded figures and tables,
-                         clean pycache, build team_02_module2/ and team_02_module2.zip, and verify.
-Team 02 | AI255TBD Edge AI Module 2
+package_submission.py -- Generate final 8-heading PDF report (team_02_module2_report.pdf)
+                         with embedded figures and tables, and clean pycache.
+Team 02 | AI255TBD Edge AI Module 2 (GitHub + PDF + 5-8 min recorded Google Drive demo)
 """
 
 import csv
@@ -128,11 +128,12 @@ Hardware: ESP32-S3-DevKitC-1 N16R8 (240 MHz, 16 MB Flash, 8 MB PSRAM)
    - Board-vs-NumPy on identical quantised int16 inputs: 0.000286 dB max (satisfies 0.05 dB limit).
    - Original float32 laptop vs board int16: 0.246574 dB max (caused by int16 quantisation;
      0.05 dB implementation tolerance does not apply across different input quantisation).
-   - Classifier: 79.17% on both NumPy and Board (0.00% drop). Real-world shifts: int8 S=1.0 -> 54.17%,
-     int8 S=0.25 -> 50.00%, 8 kHz no-AA -> 16.67%.
+   - Classifier: 79.17% on both NumPy and Board (0.00% drop). Preprocessing-induced shifts:
+     int8 S=1.0 -> 54.17%, int8 S=0.25 -> 50.00%, 8 kHz no-AA -> 16.67%.
 
 7. Primary Design Risk:
-   - Real-world acoustic & microphone domain shift (noise, distance, mic response).
+   - Real-world acoustic & microphone domain shift (background noise, speaker distance, room
+     reverberation, mic frequency response), distinct from tested preprocessing-induced shifts.
 """
 
     # Mission 1 Tables
@@ -182,7 +183,7 @@ Hardware: ESP32-S3-DevKitC-1 N16R8 (240 MHz, 16 MB Flash, 8 MB PSRAM)
         if sqnr_rows else [["word_on", "i16", "1.0", "76.94", "0"], ["silence", "i16", "1.0", "70.68", "0"]],
     )
     m2_mem = _format_table(
-        ["Store", "Total Bytes", "Max 16k i16 Duration", "Persists Power-Cycle?"],
+        ["Store", "Total Bytes", "Max 16k i16 Duration", "Persists?"],
         [
             ["SRAM", "~300 KB free", "7.168 s (measured)", "No (volatile)"],
             ["PSRAM (OPI)", "8,388,608 B", "256 s measured (144 clips = 4.608 MB fit)", "No (volatile)"],
@@ -192,18 +193,18 @@ Hardware: ESP32-S3-DevKitC-1 N16R8 (240 MHz, 16 MB Flash, 8 MB PSRAM)
 
     # Mission 3 Tables
     m3_perf = _format_table(
-        ["Implementation", "Stream", "Recv/Exp Feat", "Median us", "p95 us", "Max Err (dB)"],
+        ["Implementation", "Stream", "Recv/Exp Feat", "Median us", "Max Err (dB)"],
         [
-            ["Starter O(N^2) DFT", "10s COM5 (timeout)", "16 / 499 (483 lost)", "1,855,698", "1,869,197", "0.00168"],
-            ["Starter O(N^2) DFT", "10s COM10 (timeout)", "16 / 499 (483 lost)", "1,855,696", "1,881,392", "0.00168"],
-            ["Radix-2 FFT", "144s COM5", "7199 / 7199 (0 lost)", "1,711", "1,745", "0.000286"],
+            ["Starter O(N^2) DFT", "10s COM5 (timeout)", "16 / 499 (483 lost)", "1,855,698", "0.00168"],
+            ["Starter O(N^2) DFT", "10s COM10 (timeout)", "16 / 499 (483 lost)", "1,855,696", "0.00168"],
+            ["Radix-2 FFT", "144s COM5", "7199 / 7199 (0 lost)", "1,711", "0.000286"],
         ],
     )
     m3_mfcc = _format_table(
         ["Mode", "Win / Hop", "FPS", "Median us", "Payload B/s", "Wire B/s"],
         [
             ["Log-Mel-40", "480 / 320 (30/20 ms)", "50", "1,711", "8,400", "9,050"],
-            ["MFCC-13", "400 / 160 (25/10 ms)", "100", "~1,720", "6,000", "7,300"],
+            ["MFCC-13", "400 / 160 (25/10 ms)", "100", "1,734", "6,000", "7,300"],
         ],
     )
 
@@ -235,13 +236,13 @@ Hardware: ESP32-S3-DevKitC-1 N16R8 (240 MHz, 16 MB Flash, 8 MB PSRAM)
         ],
     )
     m5_cls = _format_table(
-        ["Config", "Train -> Test", "Accuracy", "Balanced Acc", "RMSE vs Ref (dB)"],
+        ["Config", "Laptop -> Laptop", "Laptop -> Board", "Drop", "RMSE vs Ref (dB)"],
         [
-            ["16 kHz int16 S=1.0", "NumPy -> Board", "79.17%", "79.17%", "0.000006"],
-            ["16 kHz int16 S=1.0", "Float32 -> Board", "79.17%", "79.17%", "0.009785"],
-            ["16 kHz int8 S=1.0", "Laptop -> Board", "54.17%", "54.17%", "2.988529"],
-            ["16 kHz int8 S=0.25", "Laptop -> Board", "50.00%", "50.00%", "3.366306"],
-            ["8 kHz int16 no-AA", "Laptop -> Board", "16.67%", "16.67%", "11.156380"],
+            ["16 kHz int16 S=1.0 (NumPy)", "79.17% (79.17% bal)", "79.17% (79.17% bal)", "0.00%", "0.000006"],
+            ["16 kHz int16 S=1.0 (Float32)", "79.17% (79.17% bal)", "79.17% (79.17% bal)", "0.00%", "0.009785"],
+            ["16 kHz int8 S=1.0", "79.17% (79.17% bal)", "54.17% (54.17% bal)", "-25.00%", "2.988529"],
+            ["16 kHz int8 S=0.25", "79.17% (79.17% bal)", "50.00% (50.00% bal)", "-29.17%", "3.366306"],
+            ["8 kHz int16 no-AA", "68.75% (68.75% bal)", "16.67% (16.67% bal)", "-52.08%", "11.156380"],
         ],
     )
 
@@ -282,6 +283,8 @@ SQNR Measurements:
 Memory & Storage Capacity:
 {m2_mem}
 
+Aliasing Verification (Silence Clip 120): 48 kHz original spectrum has a regulator whine peak at 6,282.0 Hz; downsampling to 8 kHz with antialias=False aliases this peak to 1,718.0 Hz (|6282 - 8000| = 1,718.0 Hz). Enabling antialias=True (255-tap LPF) attenuates 6,282 Hz before decimation.
+
 Power-Cycle Verification: Saved 4,608,000 B to LittleFS (CRC 0x4c3c7945); after physical USB power-cycle, PSRAM was empty while LittleFS DUMP matched byte-for-byte with CRC 0x4c3c7945.
 6. Analysis: Default Arduino partition schemes lacked a ~9.9 MB LittleFS partition; custom partitions.csv solved persistence cleanly.
 7. What we learnt: Anti-aliasing must precede downsampling, and LittleFS persistence must be verified across physical power removal.
@@ -300,7 +303,7 @@ MFCC-13 & Bandwidth Comparison:
 {m3_mfcc}
 
 Streaming Speed Comparison: COM5 effective speed: 2.756x (feat=False) and 2.753x (feat=True). COM10: 3.868x (feat=False) and 3.873x (feat=True).
-Baseline Status: Original starter DFT was benchmarked for 2s on COM5 (7/99 frames, 1,855,700 us median).
+Baseline Status: Original starter DFT was benchmarked for 10 s at speed=1.0 on both ports (both timed out after ~30.1 s with partial frames): COM5 received 16/499 frames (483 lost, 1,855,697.5 us median, 29.5074 s max lag); COM10 received 16/499 frames (483 lost, 1,855,696.0 us median, 29.5596 s max lag).
 6. Analysis: COM5 achieves ~2.76x both with and without features, proving UART (92,160 B/s) is the primary bottleneck, not FFT compute.
 7. What we learnt: Precomputed Radix-2 FFT makes 50 Hz log-mel extraction effortless on ESP32-S3; UART bandwidth sets the ceiling.
 8. LLM log: Historical pre-experiment LLM prediction was not recorded. Used LLM to implement Radix-2 FFT in features.h, mission3_features.py, and mission3_speed_sweep.py.
@@ -335,8 +338,8 @@ Float32 vs Quantised NumPy vs Board Discrepancy:
 Classifier Accuracy Comparison:
 {m5_cls}
 
-6. Analysis: The board-versus-NumPy implementation discrepancy on identical quantised int16 inputs is 0.000286 dB maximum, satisfying the assignment's 0.05 dB numerical accuracy requirement. The original float32-to-board maximum discrepancy is 0.246574 dB, primarily caused by quantisation rather than firmware implementation error. The 0.05 dB implementation tolerance does not apply to comparisons involving different input quantisation.
-7. What we learnt: 16 kHz int16 S=1.0 antialias=True is optimal (79.17% accuracy, 0% drop). Numerical agreement does not imply real-world acoustic robustness.
+6. Analysis: The board-versus-NumPy implementation discrepancy on identical quantised int16 inputs is 0.000286 dB maximum, satisfying the assignment's 0.05 dB numerical accuracy requirement. The original float32-to-board maximum discrepancy is 0.246574 dB, primarily caused by quantisation rather than firmware implementation error; the 0.05 dB implementation tolerance does not apply across different input quantisation. Crucially, preprocessing-induced domain shifts (int8 quantisation noise at S=1.0 -> 54.17%, clipping at S=0.25 -> 50.00%, and 8 kHz no-AA aliasing -> 16.67% vs 79.17%/68.75% laptop baselines) are deterministic signal-processing degradations controlled by configuration choice, whereas real-world acoustic shifts (ambient noise, speaker distance, room reverberation, and microphone frequency response) remain external risks not captured in this studio/streamed dataset.
+7. What we learnt: 16 kHz int16 S=1.0 antialias=True eliminates preprocessing-induced shift (79.17% accuracy, 0.00% laptop-to-board drop), but numerical equivalence on streamed audio does not guarantee robustness to real-world acoustic domain shifts.
 8. LLM log: Historical pre-experiment LLM prediction was not recorded. Used LLM to implement mission5_domain_shift.py, mission5_preprocessing.py, mission5_board_experiments.py, and mission5_float32_analysis.py.
 """),
     ]
@@ -372,24 +375,28 @@ Classifier Accuracy Comparison:
 
     reflections = """
 INDIVIDUAL TEAM MEMBER ROLE REFLECTIONS (Team 02 — Edge Experts)
+Roles rotated across Missions 1-5; all firmware, experiments, and analyses were jointly reviewed.
 
-- Member 1 (Builder): [PENDING TEAM CONFIRMATION — do not submit until confirmed] Built/flashed custom partitions.csv, cmdSave() in
-  doorbell_board_starter.ino, and Radix-2 FFT in features.h.
-- Member 2 (Measurer): [PENDING TEAM CONFIRMATION — do not submit until confirmed] Executed COM5/COM10 throughput, SQNR,
-  6-class accuracy, and 144-clip hardware streams.
-- Member 3 (Skeptic): [PENDING TEAM CONFIRMATION — do not submit until confirmed] Audited timeline compression, boundary-frame
-  exclusion, and real-world acoustic domain shift limitations.
-- Member 4 (Scribe): [PENDING TEAM CONFIRMATION — do not submit until confirmed] Compiled mission records, data card, client
-  commitment memo, and reproducibility documentation.
+- Ajay Balaji Srinivas (Builder): Configured custom partitions.csv (9.875 MiB LittleFS),
+  implemented cmdSave() in doorbell_board_starter.ino, and built the Radix-2 FFT in features.h.
+- Anika U Bhat (Measurer): Executed COM5/COM10 throughput, SQNR, aliasing, 6-class accuracy,
+  MFCC-13, speed-sweep, and 144-clip hardware streaming benchmarks.
+- Atul Roshan Naik (Skeptic): Audited compressed timelines, boundary-frame exclusion (143 frames),
+  fail-closed loss validation (32 regression tests), and preprocessing vs real-world domain shifts.
+- Sahasra Vankadara (Scribe): Compiled the 8-heading mission records, dataset data card,
+  one-page client commitment memo, LLM usage logs, and reproducibility documentation.
 
-REPRODUCIBILITY & LIVE DEMONSTRATION INSTRUCTIONS
-1. Install Python dependencies: pip install numpy pyserial matplotlib
+REPRODUCIBILITY & RECORDED DEMONSTRATION INSTRUCTIONS (GitHub + PDF + 5-8 min Google Drive Video)
+1. Install Python dependencies: pip install -r requirements.txt
 2. Flash doorbell_board_starter/doorbell_board_starter.ino with Arduino IDE Tools:
    Board=ESP32S3 Dev Module, USB CDC On Boot=Enabled, PSRAM=OPI PSRAM,
    Flash Size=16MB (128Mb), Partition Scheme=Custom (partitions.csv).
-3. Run live demo: python demo_live.py
-   (Streams all 144 clips with feat=True & store="psram", executes SAVE, pauses for
-   physical USB power-cycle, then verifies CRC 0x4c3c7945 and byte-for-byte DUMP.)
+3. Run offline verification: python -m pytest test_mission4_loss_handling.py -q (32 passed).
+4. Record the 5-8 minute Google Drive demonstration on COM5:
+   a) python demo_live.py --phase stream_save  (streams 144 clips, feat=True, store=psram, SAVE)
+   b) Physically unplug and replug USB cable (wait >= 3 s) to power-cycle PSRAM.
+   c) python demo_live.py --phase verify       (verifies CRC 0x4c3c7945 and byte-for-byte DUMP)
+5. Regenerate this PDF report: python package_submission.py -> team_02_module2_report.pdf
 """
 
     page_count = 0
@@ -526,8 +533,7 @@ def build_package_and_zip():
 
 if __name__ == "__main__":
     if not (ROOT / "results").exists():
-        print("Running inside extracted package; skipping full build.")
+        print("Results directory not found; skipping PDF generation.")
     else:
         generate_pdf()
         clean_pycache()
-        build_package_and_zip()
