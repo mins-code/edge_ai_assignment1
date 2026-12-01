@@ -1,0 +1,43 @@
+{
+  "board": {
+    "why": "end",
+    "frames_ok": 7201,
+    "bad_crc": 0,
+    "bad_len": 0,
+    "seq_gaps": 0,
+    "dup": 0,
+    "samples": 2304000,
+    "stored": 4608000,
+    "where": "psram",
+    "store_full": 0,
+    "features": 7199,
+    "max_us": 1893,
+    "avg_us": 1712,
+    "uart_errors": 0,
+    "ms": 143994
+  },
+  "speed": 1.0,
+  "port": "COM5",
+  "samples": 2304000,
+  "clips": 144,
+  "packets_sent": 7200,
+  "features_received": 7199,
+  "lost_features": 0,
+  "bad_crc_back": 0,
+  "compute_median_us": 1713.0,
+  "max_feature_error_db": 0.000286102294921875,
+  "original_crc32": "0x4c3c7945",
+  "dump_crc32": "0x4c3c7945",
+  "flash_bytes": 4608000,
+  "byte_for_byte_match": true,
+  "post_powercycle_psram_bytes": 0,
+  "frames_per_class": {
+    "on": 1176,
+    "off": 1176,
+    "stop": 1176,
+    "go": 1176,
+    "_unknown": 1176,
+    "_silence": 1176
+  },
+  "excluded_boundary_frames": 143
+}
