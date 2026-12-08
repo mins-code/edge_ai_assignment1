@@ -84,7 +84,11 @@ class Board:
             w = np.asarray(w, dtype="<i2")
             self.s.write(frame("D", i, w.tobytes()))
             kind, seq, p = self._read_frame()
-            if kind != "P" or seq != i: raise IOError(f"expected prediction {i}, got {kind} {seq}")
+            if kind != "P" or seq != i:
+                if kind == "S":
+                    print("Board stream summary:", p.decode(errors="replace"))
+
+                raise IOError(f"expected prediction {i}, got {kind} {seq}")
             us, cls, n = struct.unpack("<IBB", p[4:10])
             out.append(dict(cls=cls, us=us, scores=list(struct.unpack(f"<{n}f", p[10:10 + 4 * n]))))
         self.s.write(frame("E", len(windows)))
