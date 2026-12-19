@@ -1,3 +1,4 @@
+
 """
 play_scene.py -- play your team's "day at the door" into the doorbell, live.
 
@@ -52,6 +53,10 @@ def main():
     ap.add_argument("--note", default="", help="one line about what you changed")
     ap.add_argument("--hub", help="e.g. http://localhost:8000")
     ap.add_argument("--set", nargs="*", default=[], help="name=value settings for this run")
+    ap.add_argument("--word-place", choices=["flash", "sram", "psram"], help="placement for word model")
+    ap.add_argument("--gesture-place", choices=["flash", "sram", "psram"], help="placement for gesture model")
+    ap.add_argument("--word-kernel", choices=["c", "ansi", "simd"], help="kernel for word model")
+    ap.add_argument("--gesture-kernel", choices=["c", "ansi", "simd"], help="kernel for gesture model")
     ap.add_argument("--day", type=int, default=1, help="which day at the door (door_scene.py --day)")
     ap.add_argument("--seconds", type=float, help="play only this much of the scene")
     ap.add_argument("--speed", type=float, default=1.0, help="1 = real time (use 1 for anything you report)")
@@ -73,10 +78,26 @@ def main():
         truth["actions"] = [e for e in truth["actions"] if e["t"] <= truth["seconds"] - 0.5]
 
     b = Board(a.port)
+    if a.word_place:
+        r = b.cmd(f"PLACE word {a.word_place}")
+        if not r.startswith("OK"): sys.exit(f"PLACE word {a.word_place} failed: {r}")
+    if a.gesture_place:
+        r = b.cmd(f"PLACE gesture {a.gesture_place}")
+        if not r.startswith("OK"): sys.exit(f"PLACE gesture {a.gesture_place} failed: {r}")
+    if a.word_kernel:
+        r = b.cmd(f"KERNEL word {a.word_kernel}")
+        if not r.startswith("OK"): sys.exit(f"KERNEL word {a.word_kernel} failed: {r}")
+    if a.gesture_kernel:
+        r = b.cmd(f"KERNEL gesture {a.gesture_kernel}")
+        if not r.startswith("OK"): sys.exit(f"KERNEL gesture {a.gesture_kernel} failed: {r}")
     if a.set:
         r = b.cmd("SET " + " ".join(a.set))
         if not r.startswith("OK"): sys.exit(r)
     info = b.info()
+    for opt, key in ((a.word_place, "word_place"), (a.gesture_place, "gesture_place"),
+                     (a.word_kernel, "word_kernel"), (a.gesture_kernel, "gesture_kernel")):
+        if opt and info.get(key) != opt:
+            sys.exit(f"INFO mismatch: requested {key}={opt}, board reports {info.get(key)}")
     settings = b.cmd("GET")
     print(f"word model {info['word_model']} ({info['word_type']}, {info['word_place']}, {info['word_kernel']}) | "
           f"gesture model {info['gesture_model']} ({info['gesture_type']}, {info['gesture_place']}, {info['gesture_kernel']})")
@@ -105,9 +126,9 @@ def main():
         try:
             while True:
                 try:
-                    kind, seq, p = b.read_frame(timeout=30)
+                    kind, seq, p = b.read_frame(timeout=60)
                 except TimeoutError:
-                    problems.append("the board sent nothing for 30 s"); return
+                    problems.append("the board sent nothing for 60 s"); return
                 now = time.perf_counter() - t_wall0
                 if kind == "V":
                     tms, k, c, prob, us = struct.unpack("<IBBfI", p)
@@ -160,7 +181,9 @@ def main():
         pa = frame("A", 2 * k, audio[k * AUDIO_PER_TICK:(k + 1) * AUDIO_PER_TICK].astype("<i2").tobytes())
         pm = frame("M", 2 * k + 1, imu[k].astype("<i2").tobytes())
         try:
-            b.s.write(pa + pm); sent_bytes += len(pa) + len(pm)
+            b.s.write(pa)
+            b.s.write(pm)
+            sent_bytes += len(pa) + len(pm)
         except Exception as ex:                                     # the port went away (unplugged, reset)
             problems.append(f"could not send to the board after {k * TICK:.1f} s: {type(ex).__name__}: {ex}"); break
         due = t0 + (k + 1) * TICK / a.speed

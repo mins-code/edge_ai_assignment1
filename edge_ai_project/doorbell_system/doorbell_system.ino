@@ -277,6 +277,7 @@ static void handle(Stream &s, char *line) {
 }
 
 void setup() {
+  Serial.setRxBufferSize(32768);
   Serial.begin(921600);
   Serial.setTimeout(50);
   crcInit();

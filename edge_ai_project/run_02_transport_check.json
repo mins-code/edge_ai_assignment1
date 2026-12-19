@@ -1,0 +1,243 @@
+{
+ "team": 2,
+ "day": 1,
+ "tag": "transport_check",
+ "note": "",
+ "source": "board",
+ "valid": false,
+ "problems": [
+  "sound samples: sent 240,000, the board got 238,080",
+  "laptop -> board: bad_crc = 6",
+  "laptop -> board: missing_frames = 6"
+ ],
+ "hub_problems": [],
+ "created": "2026-12-19T01:32:27",
+ "kit": "2026-12-02",
+ "scene": {
+  "file": "scene_02.npz",
+  "sha256_12": "de07e059d2b9"
+ },
+ "info": {
+  "word_model": "demo",
+  "word_type": "int8",
+  "word_bits": 8,
+  "word_bytes": 43416,
+  "word_place": "flash",
+  "word_kernel": "c",
+  "gesture_model": "demo",
+  "gesture_type": "int8",
+  "gesture_bits": 8,
+  "gesture_bytes": 41048,
+  "gesture_place": "flash",
+  "gesture_kernel": "c",
+  "espnn": "yes",
+  "cpu_mhz": 240,
+  "sram_free": 294680,
+  "sram_largest": 237556,
+  "psram_size": 8388608,
+  "psram_free": 8115756,
+  "word_hop": 10,
+  "word_thr": "0.800",
+  "word_need": 2,
+  "word_cool": "1.00",
+  "gest_hop": 10,
+  "gest_thr": "0.800",
+  "gest_need": 2,
+  "gest_cool": "2.00",
+  "awake": "6.00"
+ },
+ "settings": "SETTINGS word_hop=10 word_thr=0.800 word_need=2 word_cool=1.00 gest_hop=10 gest_thr=0.800 gest_need=2 gest_cool=2.00 awake=6.00",
+ "speed": 1.0,
+ "seconds": 15.0,
+ "events": [
+  {
+   "t": 1.19,
+   "kind": "word",
+   "label": "stop",
+   "conf": 1.0,
+   "model_us": 4325,
+   "seq": 0,
+   "wall": 1.196
+  },
+  {
+   "t": 2.19,
+   "kind": "word",
+   "label": "stop",
+   "conf": 1.0,
+   "model_us": 4323,
+   "seq": 1,
+   "wall": 2.197
+  },
+  {
+   "t": 3.19,
+   "kind": "word",
+   "label": "stop",
+   "conf": 1.0,
+   "model_us": 4320,
+   "seq": 2,
+   "wall": 3.197
+  },
+  {
+   "t": 4.39,
+   "kind": "word",
+   "label": "stop",
+   "conf": 1.0,
+   "model_us": 4319,
+   "seq": 3,
+   "wall": 4.395
+  },
+  {
+   "t": 5.79,
+   "kind": "word",
+   "label": "stop",
+   "conf": 1.0,
+   "model_us": 4319,
+   "seq": 4,
+   "wall": 5.819
+  },
+  {
+   "t": 6.79,
+   "kind": "word",
+   "label": "stop",
+   "conf": 1.0,
+   "model_us": 4320,
+   "seq": 5,
+   "wall": 6.836
+  },
+  {
+   "t": 7.79,
+   "kind": "word",
+   "label": "stop",
+   "conf": 1.0,
+   "model_us": 4320,
+   "seq": 6,
+   "wall": 7.838
+  },
+  {
+   "t": 8.8,
+   "kind": "gesture",
+   "label": "wave",
+   "conf": 0.845,
+   "model_us": 4078,
+   "seq": 7,
+   "wall": 8.799
+  },
+  {
+   "t": 8.79,
+   "kind": "word",
+   "label": "stop",
+   "conf": 1.0,
+   "model_us": 4324,
+   "seq": 8,
+   "wall": 8.835
+  },
+  {
+   "t": 9.79,
+   "kind": "word",
+   "label": "stop",
+   "conf": 1.0,
+   "model_us": 4319,
+   "seq": 9,
+   "wall": 9.837
+  },
+  {
+   "t": 10.79,
+   "kind": "word",
+   "label": "stop",
+   "conf": 1.0,
+   "model_us": 4320,
+   "seq": 10,
+   "wall": 10.854
+  },
+  {
+   "t": 11.79,
+   "kind": "word",
+   "label": "stop",
+   "conf": 1.0,
+   "model_us": 4320,
+   "seq": 11,
+   "wall": 11.876
+  },
+  {
+   "t": 12.79,
+   "kind": "word",
+   "label": "stop",
+   "conf": 1.0,
+   "model_us": 4324,
+   "seq": 12,
+   "wall": 12.897
+  },
+  {
+   "t": 13.79,
+   "kind": "word",
+   "label": "stop",
+   "conf": 1.0,
+   "model_us": 4320,
+   "seq": 13,
+   "wall": 13.898
+  },
+  {
+   "t": 14.79,
+   "kind": "word",
+   "label": "stop",
+   "conf": 1.0,
+   "model_us": 4324,
+   "seq": 14,
+   "wall": 14.917
+  }
+ ],
+ "actions": [
+  {
+   "t": 8.8,
+   "action": "visitor",
+   "cause": "gesture:wave",
+   "seq": 0,
+   "wall": 8.799
+  },
+  {
+   "t": 8.79,
+   "action": "cancel",
+   "cause": "word:stop",
+   "seq": 1,
+   "wall": 8.835
+  }
+ ],
+ "hub_replies": [],
+ "summary": {
+  "why": "end",
+  "audio_samples": 238080,
+  "imu_samples": 750,
+  "frames_ok": 1495,
+  "bad_crc": 6,
+  "bad_len": 0,
+  "missing_frames": 6,
+  "feat_frames": 743,
+  "feat_avg_us": 1775,
+  "feat_max_us": 1963,
+  "feat_total_us": 1319366,
+  "word_runs": 70,
+  "word_avg_us": 4321,
+  "word_max_us": 4373,
+  "word_total_us": 302508,
+  "gest_runs": 66,
+  "gest_avg_us": 4071,
+  "gest_max_us": 4078,
+  "gest_total_us": 268697,
+  "detect_total_us": 202,
+  "detect_max_us": 5,
+  "send_total_us": 542,
+  "busy_total_us": 4276420,
+  "events": 15,
+  "actions": 2,
+  "bytes_in": 508513,
+  "bytes_out": 445,
+  "wall_ms": 15001
+ },
+ "laptop": {
+  "bytes_sent": 508500,
+  "wall_s": 15.0,
+  "late_max_s": 0.0,
+  "frames_dropped_from_board": 0,
+  "resyncs": 0
+ }
+}

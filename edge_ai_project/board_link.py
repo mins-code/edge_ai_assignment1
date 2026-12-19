@@ -75,12 +75,12 @@ class Board:
             f = self._parse()
             if f: return f
             if time.monotonic() > deadline: raise TimeoutError("the board stopped answering")
-            old = self.s.timeout; self.s.timeout = 0.1
-            try:
-                chunk = self.s.read(max(1, self.s.in_waiting))
-            finally:
-                self.s.timeout = old
-            if chunk: self.rx += chunk
+            n = self.s.in_waiting
+            if n:
+                chunk = self.s.read(n)
+                if chunk: self.rx += chunk
+            else:
+                time.sleep(0.005)
 
     def _parse(self):
         rx = self.rx
