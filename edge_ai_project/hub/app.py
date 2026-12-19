@@ -111,13 +111,13 @@ def event(body: dict):
     if act == "dnd":
         STATE["dnd"] = not STATE["dnd"]; key = "dnd_on" if STATE["dnd"] else "dnd_off"
     elif act in ("ring", "message") and STATE["dnd"]:
-        STATE["held"] += 1; key = "held"
+        STATE["held"] += 1; key = f"held_{act}"
     # the 5-minute scene is one compressed day: visitors so far today = rings_per_day for the battery model
     reading = dict(STATE["status"], rings_per_day=STATE["visitors"])
     days, src, battery_ms = battery_days(reading)
     reply, reply_src, reply_ms = make_reply(act, body.get("cause", ""), days, STATE["visitors"], key)
     out = dict(reply=reply, reply_source=reply_src, days_left=days, battery_source=src, dnd=STATE["dnd"],
-               notified=key not in ("held", "dnd_on", "dnd_off"),
+               notified=key not in ("held", "held_ring", "held_message", "dnd_on", "dnd_off"),
                timings_ms=dict(battery=battery_ms, reply=reply_ms, total=round((time.perf_counter() - t_in) * 1000, 1)))
     STATE["log"].append(dict(body, **out))
     return out

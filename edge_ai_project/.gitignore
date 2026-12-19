@@ -1,0 +1,14 @@
+# Python / virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Temporary build outputs
+*.tmp
+*.raw
+_report_tmp.html
+.DS_Store
+Thumbs.db

@@ -1,0 +1,182 @@
+{
+  "templates": {
+    "visitor": {
+      "normal": "Visitor detected at the door. Today: 3 visitors. Battery estimate: ~42.5 days left.",
+      "low": "Visitor detected at the door. Today: 1 visitor. Battery estimate: ~8.2 days left. Charge soon.",
+      "unavailable": "Visitor detected at the door. Today: 2 visitors. Battery estimate unavailable."
+    },
+    "ring": {
+      "normal": "Ring requested at the door. Today: 3 visitors. Battery estimate: ~42.5 days left.",
+      "low": "Ring requested at the door. Today: 1 visitor. Battery estimate: ~8.2 days left. Charge soon.",
+      "unavailable": "Ring requested at the door. Today: 2 visitors. Battery estimate unavailable."
+    },
+    "message": {
+      "normal": "Message request detected at the door. Today: 3 visitors. Battery estimate: ~42.5 days left.",
+      "low": "Message request detected at the door. Today: 1 visitor. Battery estimate: ~8.2 days left. Charge soon.",
+      "unavailable": "Message request detected at the door. Today: 2 visitors. Battery estimate unavailable."
+    },
+    "cancel": {
+      "normal": "Visitor cancelled the request. Today: 3 visitors. Battery estimate: ~42.5 days left.",
+      "low": "Visitor cancelled the request. Today: 1 visitor. Battery estimate: ~8.2 days left. Charge soon.",
+      "unavailable": "Visitor cancelled the request. Today: 2 visitors. Battery estimate unavailable."
+    },
+    "urgent": {
+      "normal": "Urgent gesture detected (not verified as an emergency); please check the door. Today: 3 visitors. Battery estimate: ~42.5 days left.",
+      "low": "Urgent gesture detected (not verified as an emergency); please check the door. Today: 1 visitor. Battery estimate: ~8.2 days left. Charge soon.",
+      "unavailable": "Urgent gesture detected (not verified as an emergency); please check the door. Today: 2 visitors. Battery estimate unavailable."
+    },
+    "dnd_on": {
+      "normal": "Do not disturb is ON: rings and messages are held; urgent gestures still notify. Today: 3 visitors. Battery estimate: ~42.5 days left.",
+      "low": "Do not disturb is ON: rings and messages are held; urgent gestures still notify. Today: 1 visitor. Battery estimate: ~8.2 days left. Charge soon.",
+      "unavailable": "Do not disturb is ON: rings and messages are held; urgent gestures still notify. Today: 2 visitors. Battery estimate unavailable."
+    },
+    "dnd_off": {
+      "normal": "Do not disturb is OFF: normal notifications resumed. Today: 3 visitors. Battery estimate: ~42.5 days left.",
+      "low": "Do not disturb is OFF: normal notifications resumed. Today: 1 visitor. Battery estimate: ~8.2 days left. Charge soon.",
+      "unavailable": "Do not disturb is OFF: normal notifications resumed. Today: 2 visitors. Battery estimate unavailable."
+    },
+    "held_ring": {
+      "normal": "Ring held while do not disturb is ON. Today: 3 visitors. Battery estimate: ~42.5 days left.",
+      "low": "Ring held while do not disturb is ON. Today: 1 visitor. Battery estimate: ~8.2 days left. Charge soon.",
+      "unavailable": "Ring held while do not disturb is ON. Today: 2 visitors. Battery estimate unavailable."
+    },
+    "held_message": {
+      "normal": "Message request held while do not disturb is ON. Today: 3 visitors. Battery estimate: ~42.5 days left.",
+      "low": "Message request held while do not disturb is ON. Today: 1 visitor. Battery estimate: ~8.2 days left. Charge soon.",
+      "unavailable": "Message request held while do not disturb is ON. Today: 2 visitors. Battery estimate unavailable."
+    }
+  },
+  "a1_health": {
+    "status": "ok",
+    "team": 2,
+    "params": 1281,
+    "val_mae": 3.978280755236179
+  },
+  "a1_predict": {
+    "days_left": 66.94,
+    "timings_ms": {
+      "parse": 3.0142,
+      "normalise": 4.6649,
+      "inference": 36.0929,
+      "build": 0.016,
+      "server_total": 43.788
+    }
+  },
+  "hub_health": {
+    "ok": true,
+    "team": null,
+    "a1": "http://127.0.0.1:8001"
+  },
+  "hub_start": {
+    "message": "team 2: battery model via A1 server http://127.0.0.1:8001; days left at the start of the day: 125.1",
+    "battery_ok": true
+  },
+  "dnd_sequence": [
+    {
+      "action": "visitor",
+      "cause": "gesture:wave",
+      "reply": "Visitor detected at the door. Today: 1 visitor. Battery estimate: ~116.0 days left.",
+      "reply_source": "template",
+      "days_left": 116.0,
+      "battery_source": "A1 server http://127.0.0.1:8001",
+      "dnd": false,
+      "notified": true,
+      "timings_ms": {
+        "battery": 19.9,
+        "reply": 0.0,
+        "total": 20.1
+      }
+    },
+    {
+      "action": "dnd",
+      "cause": "gesture:tilt",
+      "reply": "Do not disturb is ON: rings and messages are held; urgent gestures still notify. Today: 1 visitor. Battery estimate: ~116.0 days left.",
+      "reply_source": "template",
+      "days_left": 116.0,
+      "battery_source": "A1 server http://127.0.0.1:8001",
+      "dnd": true,
+      "notified": false,
+      "timings_ms": {
+        "battery": 23.1,
+        "reply": 0.0,
+        "total": 23.5
+      }
+    },
+    {
+      "action": "ring",
+      "cause": "word:go",
+      "reply": "Ring held while do not disturb is ON. Today: 1 visitor. Battery estimate: ~116.0 days left.",
+      "reply_source": "template",
+      "days_left": 116.0,
+      "battery_source": "A1 server http://127.0.0.1:8001",
+      "dnd": true,
+      "notified": false,
+      "timings_ms": {
+        "battery": 3.2,
+        "reply": 0.0,
+        "total": 3.4
+      }
+    },
+    {
+      "action": "message",
+      "cause": "gesture:circle",
+      "reply": "Message request held while do not disturb is ON. Today: 1 visitor. Battery estimate: ~116.0 days left.",
+      "reply_source": "template",
+      "days_left": 116.0,
+      "battery_source": "A1 server http://127.0.0.1:8001",
+      "dnd": true,
+      "notified": false,
+      "timings_ms": {
+        "battery": 27.5,
+        "reply": 0.0,
+        "total": 27.7
+      }
+    },
+    {
+      "action": "urgent",
+      "cause": "gesture:shake",
+      "reply": "Urgent gesture detected (not verified as an emergency); please check the door. Today: 1 visitor. Battery estimate: ~116.0 days left.",
+      "reply_source": "template",
+      "days_left": 116.0,
+      "battery_source": "A1 server http://127.0.0.1:8001",
+      "dnd": true,
+      "notified": true,
+      "timings_ms": {
+        "battery": 4.9,
+        "reply": 0.0,
+        "total": 5.1
+      }
+    },
+    {
+      "action": "dnd",
+      "cause": "gesture:tilt",
+      "reply": "Do not disturb is OFF: normal notifications resumed. Today: 1 visitor. Battery estimate: ~116.0 days left.",
+      "reply_source": "template",
+      "days_left": 116.0,
+      "battery_source": "A1 server http://127.0.0.1:8001",
+      "dnd": false,
+      "notified": false,
+      "timings_ms": {
+        "battery": 5.0,
+        "reply": 0.0,
+        "total": 5.3
+      }
+    },
+    {
+      "action": "ring",
+      "cause": "word:go",
+      "reply": "Ring requested at the door. Today: 1 visitor. Battery estimate: ~116.0 days left.",
+      "reply_source": "template",
+      "days_left": 116.0,
+      "battery_source": "A1 server http://127.0.0.1:8001",
+      "dnd": false,
+      "notified": true,
+      "timings_ms": {
+        "battery": 17.7,
+        "reply": 0.0,
+        "total": 18.0
+      }
+    }
+  ],
+  "passed": true
+}

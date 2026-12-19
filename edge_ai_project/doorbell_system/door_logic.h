@@ -20,6 +20,7 @@ struct Settings {
   int   gest_hop = 10;      // run the gesture model every N motion samples (1 sample = 20 ms)
   float gest_thr = 0.80f;
   int   gest_need = 2;
+  int   circle_need = 0;    // 0 = use gest_need; >0 = consecutive runs required for circle only
   float gest_cool = 2.0f;
   float awake = 6.0f;       // seconds the door stays awake after a visitor
 };
@@ -35,6 +36,7 @@ static bool settingsSet(const char *name, const char *val) {
   else if (!strcmp(name, "gest_hop")) S.gest_hop = v < 1 ? 1 : (int)v;
   else if (!strcmp(name, "gest_thr")) S.gest_thr = v;
   else if (!strcmp(name, "gest_need")) S.gest_need = v < 1 ? 1 : (int)v;
+  else if (!strcmp(name, "circle_need")) S.circle_need = v < 0 ? 0 : (int)v;
   else if (!strcmp(name, "gest_cool")) S.gest_cool = v;
   else if (!strcmp(name, "awake")) S.awake = v;
   else return false;
@@ -46,13 +48,14 @@ struct Detector {
   int last = -1, run = 0;
   float lastFire = -1e9f;
   // returns the class if this run of the model completes a detection, else -1
-  int step(float t, const float *p, int n, float thr, int need, float cool) {
+  int step(float t, const float *p, int n, float thr, int need, float cool, int overrideClass = -1, int overrideNeed = 0) {
     int k = 0;
     for (int i = 1; i < n; i++) if (p[i] > p[k]) k = i;
     if (k == ignoreA || k == ignoreB || p[k] < thr) { last = -1; run = 0; return -1; }
     run = (k == last) ? run + 1 : 1;
     last = k;
-    if (run >= need && t - lastFire >= cool - 1e-3f) { lastFire = t; run = 0; return k; }   // 1 ms tolerance: float rounding
+    int req = (overrideNeed > 0 && k == overrideClass) ? overrideNeed : need;
+    if (run >= req && t - lastFire >= cool - 1e-3f) { lastFire = t; run = 0; return k; }   // 1 ms tolerance: float rounding
     return -1;
   }
 };

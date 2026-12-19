@@ -1,0 +1,745 @@
+{
+  "memory": {
+    "feat_arrays": {
+      "window": 1920,
+      "re": 2048,
+      "im": 2048,
+      "pw": 1028,
+      "melw": 41120,
+      "melv": 160,
+      "cosT": 1024,
+      "sinT": 1024,
+      "dct": 2080
+    },
+    "feat_heap_bytes": 52452,
+    "feat_temp_edge_bytes": 336,
+    "fbuf_bytes": 1920,
+    "word_win_bytes": 2548,
+    "gest_win_bytes": 2400,
+    "word_wb": 43416,
+    "word_alloc": 43512,
+    "word_flash_meta": 128,
+    "gest_wb": 41048,
+    "gest_alloc": 41144,
+    "gest_flash_meta": 72,
+    "shared_act_bytes": 2048,
+    "crc_table_bytes": 1024,
+    "rx_frame_buf_bytes": 2061,
+    "usb_rx_ring_bytes": 32768,
+    "sram_before_place": 294680,
+    "sram_after_place": 209712,
+    "sram_largest_before": 237556,
+    "sram_largest_after": 151540,
+    "sram_delta": 84968,
+    "psram_size": 8388608,
+    "psram_free": 8115756
+  },
+  "energy": {
+    "v_supply": 3.3,
+    "i_idle_ma": 47.6,
+    "i_active_ma": 87.9,
+    "p_idle_w": 0.15708,
+    "p_active_w": 0.29007,
+    "p_delta_w": 0.13299,
+    "e_idle_j": 47.124,
+    "e_active_inc_j": 10.1595,
+    "e_total_j": 57.2835,
+    "e_ai_only_j": 3.8051
+  },
+  "usb": {
+    "audio_raw_bytes": 9600000,
+    "imu_raw_bytes": 180000,
+    "frame_ovh_bytes": 390013,
+    "bytes_in": 10170013,
+    "bytes_out_vc": 2338,
+    "events_v_bytes": 1458,
+    "actions_c_bytes": 880,
+    "reduction_ratio": 4106.1
+  },
+  "runs": [
+    {
+      "label": "Day 1 Baseline",
+      "valid": true,
+      "circle_need": 0,
+      "audio_samples": 4800000,
+      "imu_samples": 15000,
+      "bad_crc": 0,
+      "missing_frames": 0,
+      "bytes_in": 10170013,
+      "bytes_out": 1640,
+      "busy_pct": 25.47,
+      "word_r": 1.0,
+      "word_p": 0.882,
+      "word_ok": 15,
+      "word_true": 15,
+      "word_dly": 0.533,
+      "gest_r": 0.783,
+      "gest_p": 0.783,
+      "gest_ok": 18,
+      "gest_true": 23,
+      "gest_dly": 0.756,
+      "act_r": 0.743,
+      "act_p": 0.929,
+      "act_f1": 0.826,
+      "act_ok": 26,
+      "act_true": 35,
+      "act_missed": 9,
+      "act_extra": 2,
+      "act_dly": 0.653,
+      "fw_h": 12.0,
+      "per_action": {
+        "cancel": {
+          "true": 4,
+          "correct": 4,
+          "false": 0
+        },
+        "message": {
+          "true": 6,
+          "correct": 4,
+          "false": 1
+        },
+        "ring": {
+          "true": 4,
+          "correct": 3,
+          "false": 0
+        },
+        "urgent": {
+          "true": 2,
+          "correct": 0,
+          "false": 0
+        },
+        "visitor": {
+          "true": 19,
+          "correct": 15,
+          "false": 1
+        }
+      },
+      "missed_events": {
+        "word": [],
+        "gesture": [
+          [
+            40.263,
+            "wave"
+          ],
+          [
+            226.397,
+            "knock"
+          ],
+          [
+            229.609,
+            "shake"
+          ],
+          [
+            260.454,
+            "knock"
+          ],
+          [
+            272.9,
+            "knock"
+          ]
+        ]
+      },
+      "false_events": {
+        "word": [
+          [
+            5.59,
+            "go"
+          ],
+          [
+            87.39,
+            "go"
+          ]
+        ],
+        "gesture": [
+          [
+            40.4,
+            "circle"
+          ],
+          [
+            125.8,
+            "circle"
+          ],
+          [
+            226.6,
+            "circle"
+          ],
+          [
+            230.6,
+            "knock"
+          ],
+          [
+            262.6,
+            "circle"
+          ]
+        ]
+      },
+      "missed_actions": [
+        [
+          40.263,
+          "visitor"
+        ],
+        [
+          42.578,
+          "message"
+        ],
+        [
+          125.931,
+          "urgent"
+        ],
+        [
+          226.397,
+          "visitor"
+        ],
+        [
+          229.609,
+          "urgent"
+        ],
+        [
+          260.454,
+          "visitor"
+        ],
+        [
+          264.443,
+          "ring"
+        ],
+        [
+          272.9,
+          "visitor"
+        ],
+        [
+          277.034,
+          "message"
+        ]
+      ],
+      "false_actions": [
+        [
+          125.8,
+          "message"
+        ],
+        [
+          230.6,
+          "visitor"
+        ]
+      ]
+    },
+    {
+      "label": "Day 1 Final",
+      "valid": true,
+      "circle_need": 3,
+      "audio_samples": 4800000,
+      "imu_samples": 15000,
+      "bad_crc": 0,
+      "missing_frames": 0,
+      "bytes_in": 10170013,
+      "bytes_out": 1693,
+      "busy_pct": 25.47,
+      "word_r": 1.0,
+      "word_p": 0.882,
+      "word_ok": 15,
+      "word_true": 15,
+      "word_dly": 0.533,
+      "gest_r": 0.87,
+      "gest_p": 0.909,
+      "gest_ok": 20,
+      "gest_true": 23,
+      "gest_dly": 0.717,
+      "act_r": 0.857,
+      "act_p": 0.938,
+      "act_f1": 0.896,
+      "act_ok": 30,
+      "act_true": 35,
+      "act_missed": 5,
+      "act_extra": 2,
+      "act_dly": 0.667,
+      "fw_h": 24.0,
+      "per_action": {
+        "cancel": {
+          "true": 4,
+          "correct": 4,
+          "false": 0
+        },
+        "message": {
+          "true": 6,
+          "correct": 5,
+          "false": 0
+        },
+        "ring": {
+          "true": 4,
+          "correct": 3,
+          "false": 0
+        },
+        "urgent": {
+          "true": 2,
+          "correct": 1,
+          "false": 0
+        },
+        "visitor": {
+          "true": 19,
+          "correct": 17,
+          "false": 2
+        }
+      },
+      "missed_events": {
+        "word": [],
+        "gesture": [
+          [
+            229.609,
+            "shake"
+          ],
+          [
+            260.454,
+            "knock"
+          ],
+          [
+            272.9,
+            "knock"
+          ]
+        ]
+      },
+      "false_events": {
+        "word": [
+          [
+            5.59,
+            "go"
+          ],
+          [
+            87.39,
+            "go"
+          ]
+        ],
+        "gesture": [
+          [
+            128.399,
+            "knock"
+          ],
+          [
+            230.6,
+            "knock"
+          ]
+        ]
+      },
+      "missed_actions": [
+        [
+          229.609,
+          "urgent"
+        ],
+        [
+          260.454,
+          "visitor"
+        ],
+        [
+          264.443,
+          "ring"
+        ],
+        [
+          272.9,
+          "visitor"
+        ],
+        [
+          277.034,
+          "message"
+        ]
+      ],
+      "false_actions": [
+        [
+          128.399,
+          "visitor"
+        ],
+        [
+          230.6,
+          "visitor"
+        ]
+      ]
+    },
+    {
+      "label": "Day 2 Baseline",
+      "valid": true,
+      "circle_need": 0,
+      "audio_samples": 4800000,
+      "imu_samples": 15000,
+      "bad_crc": 0,
+      "missing_frames": 0,
+      "bytes_in": 10170013,
+      "bytes_out": 2265,
+      "busy_pct": 25.53,
+      "word_r": 0.857,
+      "word_p": 0.857,
+      "word_ok": 12,
+      "word_true": 14,
+      "word_dly": 0.554,
+      "gest_r": 0.844,
+      "gest_p": 0.659,
+      "gest_ok": 27,
+      "gest_true": 32,
+      "gest_dly": 0.534,
+      "act_r": 0.8,
+      "act_p": 0.923,
+      "act_f1": 0.857,
+      "act_ok": 36,
+      "act_true": 45,
+      "act_missed": 9,
+      "act_extra": 3,
+      "act_dly": 0.529,
+      "fw_h": 24.0,
+      "per_action": {
+        "cancel": {
+          "true": 6,
+          "correct": 6,
+          "false": 1
+        },
+        "dnd": {
+          "true": 4,
+          "correct": 1,
+          "false": 0
+        },
+        "message": {
+          "true": 8,
+          "correct": 7,
+          "false": 0
+        },
+        "ring": {
+          "true": 2,
+          "correct": 0,
+          "false": 0
+        },
+        "urgent": {
+          "true": 3,
+          "correct": 2,
+          "false": 0
+        },
+        "visitor": {
+          "true": 22,
+          "correct": 20,
+          "false": 2
+        }
+      },
+      "missed_events": {
+        "word": [
+          [
+            66.958,
+            "go"
+          ],
+          [
+            273.694,
+            "on"
+          ]
+        ],
+        "gesture": [
+          [
+            12.316,
+            "wave"
+          ],
+          [
+            24.815,
+            "knock"
+          ],
+          [
+            45.077,
+            "tilt"
+          ],
+          [
+            73.808,
+            "tilt"
+          ],
+          [
+            167.478,
+            "tilt"
+          ]
+        ]
+      },
+      "false_events": {
+        "word": [
+          [
+            81.79,
+            "go"
+          ],
+          [
+            273.99,
+            "stop"
+          ]
+        ],
+        "gesture": [
+          [
+            12.2,
+            "circle"
+          ],
+          [
+            25.0,
+            "circle"
+          ],
+          [
+            45.2,
+            "circle"
+          ],
+          [
+            48.0,
+            "shake"
+          ],
+          [
+            73.8,
+            "circle"
+          ],
+          [
+            76.2,
+            "shake"
+          ],
+          [
+            130.0,
+            "shake"
+          ],
+          [
+            139.8,
+            "wave"
+          ],
+          [
+            152.4,
+            "shake"
+          ],
+          [
+            167.6,
+            "circle"
+          ],
+          [
+            170.0,
+            "shake"
+          ],
+          [
+            179.8,
+            "shake"
+          ],
+          [
+            240.2,
+            "circle"
+          ],
+          [
+            248.0,
+            "wave"
+          ]
+        ]
+      },
+      "missed_actions": [
+        [
+          12.316,
+          "visitor"
+        ],
+        [
+          16.039,
+          "urgent"
+        ],
+        [
+          24.815,
+          "visitor"
+        ],
+        [
+          28.078,
+          "ring"
+        ],
+        [
+          45.077,
+          "dnd"
+        ],
+        [
+          66.958,
+          "ring"
+        ],
+        [
+          73.808,
+          "dnd"
+        ],
+        [
+          167.478,
+          "dnd"
+        ],
+        [
+          273.694,
+          "message"
+        ]
+      ],
+      "false_actions": [
+        [
+          139.8,
+          "visitor"
+        ],
+        [
+          248.0,
+          "visitor"
+        ],
+        [
+          273.99,
+          "cancel"
+        ]
+      ]
+    },
+    {
+      "label": "Day 2 Final",
+      "valid": true,
+      "circle_need": 3,
+      "audio_samples": 4800000,
+      "imu_samples": 15000,
+      "bad_crc": 0,
+      "missing_frames": 0,
+      "bytes_in": 10170013,
+      "bytes_out": 2338,
+      "busy_pct": 25.46,
+      "word_r": 0.857,
+      "word_p": 0.857,
+      "word_ok": 12,
+      "word_true": 14,
+      "word_dly": 0.554,
+      "gest_r": 0.938,
+      "gest_p": 0.75,
+      "gest_ok": 30,
+      "gest_true": 32,
+      "gest_dly": 0.574,
+      "act_r": 0.911,
+      "act_p": 0.932,
+      "act_f1": 0.921,
+      "act_ok": 41,
+      "act_true": 45,
+      "act_missed": 4,
+      "act_extra": 3,
+      "act_dly": 0.568,
+      "fw_h": 24.0,
+      "per_action": {
+        "cancel": {
+          "true": 6,
+          "correct": 6,
+          "false": 1
+        },
+        "dnd": {
+          "true": 4,
+          "correct": 2,
+          "false": 0
+        },
+        "message": {
+          "true": 8,
+          "correct": 7,
+          "false": 0
+        },
+        "ring": {
+          "true": 2,
+          "correct": 1,
+          "false": 0
+        },
+        "urgent": {
+          "true": 3,
+          "correct": 3,
+          "false": 0
+        },
+        "visitor": {
+          "true": 22,
+          "correct": 22,
+          "false": 2
+        }
+      },
+      "missed_events": {
+        "word": [
+          [
+            66.958,
+            "go"
+          ],
+          [
+            273.694,
+            "on"
+          ]
+        ],
+        "gesture": [
+          [
+            45.077,
+            "tilt"
+          ],
+          [
+            73.808,
+            "tilt"
+          ]
+        ]
+      },
+      "false_events": {
+        "word": [
+          [
+            81.79,
+            "go"
+          ],
+          [
+            273.99,
+            "stop"
+          ]
+        ],
+        "gesture": [
+          [
+            45.4,
+            "circle"
+          ],
+          [
+            48.0,
+            "shake"
+          ],
+          [
+            74.0,
+            "circle"
+          ],
+          [
+            76.2,
+            "shake"
+          ],
+          [
+            130.0,
+            "shake"
+          ],
+          [
+            139.8,
+            "wave"
+          ],
+          [
+            152.4,
+            "shake"
+          ],
+          [
+            170.2,
+            "shake"
+          ],
+          [
+            179.8,
+            "shake"
+          ],
+          [
+            248.0,
+            "wave"
+          ]
+        ]
+      },
+      "missed_actions": [
+        [
+          45.077,
+          "dnd"
+        ],
+        [
+          66.958,
+          "ring"
+        ],
+        [
+          73.808,
+          "dnd"
+        ],
+        [
+          273.694,
+          "message"
+        ]
+      ],
+      "false_actions": [
+        [
+          139.8,
+          "visitor"
+        ],
+        [
+          248.0,
+          "visitor"
+        ],
+        [
+          273.99,
+          "cancel"
+        ]
+      ]
+    }
+  ]
+}

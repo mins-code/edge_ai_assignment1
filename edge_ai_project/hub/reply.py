@@ -20,14 +20,16 @@ BACKOFF_S = 60          # after the language model fails or times out, use the t
 _lm_down_until = 0.0    # so one slow model cannot make every later reply wait
 
 TEMPLATES = {
-    "visitor": "Someone is at the door.",
-    "ring": "A visitor asked you to come to the door.",
-    "message": "A visitor wants to leave a message.",
-    "cancel": "The visitor cancelled; nothing to do.",
-    "urgent": "A visitor says it is URGENT. Please come to the door now.",
-    "dnd_on": "Do not disturb is ON: rings and messages are held, urgent visitors still get through.",
-    "dnd_off": "Do not disturb is OFF.",
-    "held": "A visitor rang, but do not disturb is on: held for later.",
+    "visitor": "Visitor detected at the door.",
+    "ring": "Ring requested at the door.",
+    "message": "Message request detected at the door.",
+    "cancel": "Visitor cancelled the request.",
+    "urgent": "Urgent gesture detected (not verified as an emergency); please check the door.",
+    "dnd_on": "Do not disturb is ON: rings and messages are held; urgent gestures still notify.",
+    "dnd_off": "Do not disturb is OFF: normal notifications resumed.",
+    "held": "Event held while do not disturb is ON.",
+    "held_ring": "Ring held while do not disturb is ON.",
+    "held_message": "Message request held while do not disturb is ON.",
 }
 
 PROMPT = ("You are a smart doorbell talking to the owner of the house. Write ONE short, friendly sentence "
@@ -37,10 +39,16 @@ PROMPT = ("You are a smart doorbell talking to the owner of the house. Write ONE
 
 def make_reply(action, cause, days_left, visitors, key=None):
     """Returns (reply, source, milliseconds). `key` picks the template (defaults to the action)."""
-    battery = f"about {days_left:.0f} days left" if days_left is not None else "unknown"
+    if days_left is not None:
+        battery = f"~{days_left:.1f} days left"
+        battery_clause = f"Battery estimate: {battery}." + (" Charge soon." if days_left < 14 else "")
+    else:
+        battery = "unavailable"
+        battery_clause = "Battery estimate unavailable."
+    visitor_word = "visitor" if visitors == 1 else "visitors"
     t0 = time.perf_counter()
     global _lm_down_until
-    if LM.lower() != "none" and key not in ("dnd_on", "dnd_off", "held") and time.monotonic() >= _lm_down_until:
+    if LM.lower() != "none" and key not in ("dnd_on", "dnd_off", "held", "held_ring", "held_message") and time.monotonic() >= _lm_down_until:
         try:
             r = requests.post(f"{OLLAMA}/api/generate", timeout=TIMEOUT_S, json=dict(
                 model=LM, prompt=PROMPT.format(action=action, cause=cause, visitors=visitors, battery=battery),
@@ -51,6 +59,6 @@ def make_reply(action, cause, days_left, visitors, key=None):
                 return text, f"language model {LM}", round((time.perf_counter() - t0) * 1000, 1)
         except Exception:
             _lm_down_until = time.monotonic() + BACKOFF_S
-    text = TEMPLATES.get(key or action, f"Event: {action}.")
-    text += f" Battery: {battery}." + (" Please charge it soon." if days_left is not None and days_left < 14 else "")
+    base = TEMPLATES.get(key or action, f"Doorbell event: {action}.")
+    text = f"{base} Today: {visitors} {visitor_word}. {battery_clause}"
     return text, "template", round((time.perf_counter() - t0) * 1000, 1)

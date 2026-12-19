@@ -1,0 +1,12 @@
+stage,where,memory_bytes,memory_location,time_per_run_us,runs,runs_per_s,total_time_ms,cpu_share_pct,incremental_energy_j,note
+MFCC features (A2),board,54372,"SRAM (52,452 B heap + 1,920 B fbuf)",1775.64,14999,49.997,26632.85,8.878,3.5419,Dynamic FeaturePipeline arrays verified from features.h; temp 336 B edge[] freed in begin()
+Word model (A3),board,46060,"SRAM (43,512 B alloc + 2,548 B win; +128 B Flash meta)",689.01,1496,4.987,1030.76,0.344,0.1371,"43,416 B W+B + 96 B align; Flash rodata copy remains; shares 2,048 B bufA/bufB"
+Gesture model (A4),board,43544,"SRAM (41,144 B alloc + 2,400 B win; +72 B Flash meta)",632.98,1491,4.97,943.78,0.315,0.1255,"41,048 B W+B + 96 B align; Flash rodata copy remains; shares 2,048 B bufA/bufB"
+Shared activation buffers,board,2048,"SRAM (bufA[1024] + bufB[1024], shared)",,,,0.0,,,"Static int8_t buffers shared by word and gesture models (counted once, not doubled)"
+Detection + door rules,board,64,"SRAM (Detector/Door structs, approx)",1.41,2987,9.957,4.22,0.001,0.0006,Includes circle_need=3 check; max 6 us
+Sending results,board,40,SRAM (stack frames hdr/p/q),30.61,98,0.327,3.0,0.001,0.0004,54 V-frames (27 B) + 44 C-frames (20 B); excludes final S summary frame
+"Framing, CRC, buffers",board,35853,"SRAM (1,024 B crcTable + 2,061 B buf + 32,768 B USB RX)",1592.55,30001,100.003,47778.04,15.926,6.354,Includes residual loop/CRC/USB read overhead
+Total busy,board,,SRAM total accounted above (excl. stack/SDK),,,,76392.65,25.464,10.1595,E_idle=47.1240 J + E_inc=10.1595 J = 57.2835 J
+USB communication,USB,2338,"bytes/day out (10,170,013 B in)",,30001,100.003,,,,"In: 9,600,000 B audio + 180,000 B IMU + 390,013 B framing. Out: 2,338 B V+C (excludes S summary frame)"
+Battery model (A1),laptop,,"Laptop RAM (1,281 params PyTorch)",14471.43,44,0.147,,,,Live HTTP round-trip to hub avg 18.6 ms (max 45.0 ms); A1 isolated avg 14.47 ms
+Reply generation,laptop,,Laptop RAM (deterministic templates),0.0,44,0.147,,,,HUB_LM=none; template reply latency < 0.1 ms

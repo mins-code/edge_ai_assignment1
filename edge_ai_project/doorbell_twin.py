@@ -16,6 +16,7 @@ The settings (the same names as the board's SET command):
     word_cool    seconds to ignore new words after one is found
     gest_hop     run the gesture model every this many motion samples (1 sample = 20 ms)
     gest_thr, gest_need, gest_cool     the same, for gestures
+    circle_need  0 = use gest_need; >0 = consecutive runs required for gesture 'circle' only
     awake        seconds the doorbell stays awake after a visitor wakes it
 """
 import argparse
@@ -29,7 +30,7 @@ from team_audio import CLASSES as WORDS
 from team_motion import GESTURES
 
 DEFAULTS = dict(word_hop=10, word_thr=0.80, word_need=2, word_cool=1.0,
-                gest_hop=10, gest_thr=0.80, gest_need=2, gest_cool=2.0, awake=6.0)
+                gest_hop=10, gest_thr=0.80, gest_need=2, circle_need=0, gest_cool=2.0, awake=6.0)
 FS, WIN, HOP, NFFT, MELS, MFCC = 16000, 480, 320, 512, 40, 13
 FRAMES = 49
 
@@ -72,8 +73,9 @@ class Model:
 
 class Detector:
     """Sliding-window detection with a threshold, agreement in a row, and a cool-down."""
-    def __init__(self, labels, ignore, thr, need, cool):
+    def __init__(self, labels, ignore, thr, need, cool, need_map=None):
         self.labels, self.ignore, self.thr, self.need, self.cool = labels, ignore, thr, need, cool
+        self.need_map = need_map or {}
         self.last, self.run, self.last_fire = None, 0, -1e9
 
     def step(self, t, p):
@@ -83,7 +85,8 @@ class Detector:
             return None
         self.run = self.run + 1 if lab == self.last else 1
         self.last = lab
-        if self.run >= self.need and t - self.last_fire >= self.cool - 1e-3:   # 1 ms tolerance, as on the board
+        req = self.need_map.get(lab, self.need)
+        if self.run >= req and t - self.last_fire >= self.cool - 1e-3:   # 1 ms tolerance, as on the board
             self.last_fire, self.run = t, 0
             return lab, float(p[k])
         return None
@@ -113,7 +116,9 @@ def run_twin(team, word_path, gest_path, settings, audio, imu):
     wm, gm = Model(word_path), Model(gest_path)
     mf = features(audio.astype(np.float32) / 32767, FS, WIN, HOP, NFFT, MELS, MFCC).astype(np.float32)
     wd = Detector(WORDS, ("_unknown", "_silence"), S["word_thr"], int(S["word_need"]), S["word_cool"])
-    gd = Detector(GESTURES, ("idle",), S["gest_thr"], int(S["gest_need"]), S["gest_cool"])
+    cn = int(S.get("circle_need", 0))
+    gest_need_map = {"circle": cn} if cn > 0 else None
+    gd = Detector(GESTURES, ("idle",), S["gest_thr"], int(S["gest_need"]), S["gest_cool"], need_map=gest_need_map)
     door = Door(S["awake"])
     timeline = []
     for j in range(FRAMES - 1, len(mf), int(S["word_hop"])):

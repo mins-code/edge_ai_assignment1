@@ -312,6 +312,120 @@ Evaluated per-class consecutive confirmation (`need=3` for `circle` and/or `knoc
 
 No firmware was modified or uploaded, no hardware run was started, Day 2 was not touched, and nothing was pushed to GitHub.
 
+---
+
+## 2026-12-19 — Frozen `circle_need=3` Firmware Verification & Day 1 Final Hardware Evaluation (`run_02_final.json`)
+
+### Firmware & `INFO` Verification (`COM10`)
+
+After uploading the updated firmware (`door_logic.h` + `doorbell_system.ino`), verified over `COM10`:
+- `word_model=ptq8`, `int8`, `8-bit`, `43,416 B` | `gesture_model=ptq8`, `int8`, `8-bit`, `41,048 B`
+- `espnn=yes`, `cpu_mhz=240`, default `circle_need=0` in both `INFO` and `GET`
+- `SET circle_need=3` returned `OK ... circle_need=3 ...` and persisted in `GET` and `INFO`
+- Offline regression tests (`test_circle_need.py`): **7/7 passed**
+- Simultaneous placement confirmed in `run_02_final.json`: both models `sram` + `simd`, `sram_free = 209,712 B`, `sram_largest = 151,540 B`, `psram_free = 8,115,756 B`
+- Settings recorded in `run_02_final.json`: `word_hop=10 word_thr=0.800 word_need=2 word_cool=1.00 gest_hop=10 gest_thr=0.800 gest_need=2 circle_need=3 gest_cool=2.00 awake=6.00`
+
+### Hardware Baseline vs Final Comparison (Day 1, 300 s, Real-Time `speed=1.0`, `COM10`)
+
+| Metric | Baseline (`run_02_baseline_020109.json`, `circle_need=0`) | Final (`run_02_final.json`, `circle_need=3`) | Delta |
+|---|---:|---:|---:|
+| Valid / `bad_crc` / `bad_len` / `missing` | Yes / `0 / 0 / 0` | Yes / `0 / 0 / 0` | — |
+| Audio / Motion samples | `4,800,000` / `15,000` | `4,800,000` / `15,000` | `0` |
+| `frames_ok` / `bytes_in` / `bytes_out` | `30,001` / `10,170,013` / `1,640` | `30,001` / `10,170,013` / `1,693` | `+53 B` out |
+| Laptop `late_max_s` / dropped / resyncs | `0.079` / `0` / `0` | `0.0` / `0` / `0` | — |
+| Word Recall / Precision | `1.00` (`15/15`) / `0.88` | `1.00` (`15/15`) / `0.88` | `0.00 / 0.00` |
+| Word Avg Delay | `0.533 s` | `0.533 s` | `0.000 s` |
+| Gesture Recall / Precision | `0.78` (`18/23`) / `0.78` | **`0.87` (`20/23`) / `0.91`** | **`+0.09 / +0.13`** |
+| Gesture Avg Delay | `0.756 s` | **`0.717 s`** | **`-0.039 s`** |
+| **Action Recall / Precision** | `0.74` (`26/35`) / `0.93` | **`0.86` (`30/35`) / `0.94`** | **`+0.12 / +0.01`** |
+| **Action F1** | `0.826` | **`0.896`** | **`+0.070`** |
+| Action Missed / Wrong-Extra | `9` / `2` | **`5`** / `2` | **`-4` missed** |
+| Action Avg Delay | `0.653 s` | `0.667 s` | `+0.014 s` |
+| **Urgent** | `0/2` correct, `0` false | **`1/2` correct, `0` false** | **`+1`** |
+| **Visitor** | `15/19` correct, `1` false | **`17/19` correct, `2` false** | **`+2` correct, `+1` false** |
+| Message | `4/6` correct, `1` false | **`5/6` correct, `0` false** | **`+1` correct, `-1` false** |
+| Ring | `3/4` correct, `0` false | `3/4` correct, `0` false | `0` |
+| Cancel | `4/4` correct, `0` false | `4/4` correct, `0` false | `0` |
+| False wake-ups / hour | `12.0` | `24.0` | `+12.0` |
+| MFCC total (`avg` / `max` µs) | `26,641.0 ms` (`1,776` / `4,692`) | `26,634.0 ms` (`1,775` / `1,957`) | `0.00%` |
+| Word model total (`avg` / `max` µs) | `1,032.8 ms` (`690` / `844`) | `1,030.8 ms` (`689` / `758`) | `0.00%` |
+| Gesture model total (`avg` / `max` µs) | `948.6 ms` (`636` / `1,170`) | `948.3 ms` (`636` / `653`) | `0.00%` |
+| Detection + rules total (`max` µs) | `4.1 ms` (`7`) | `4.2 ms` (`6`) | `+0.1 ms` |
+| Send total | `2.1 ms` | `2.1 ms` | `0.0 ms` |
+| Framing, CRC, buffers | `47,793.1 ms` (`15.93%`) | `47,781.9 ms` (`15.93%`) | `0.00%` |
+| **TOTAL busy (CPU util)** | **`76,421.6 ms` (`25.47%`)** | **`76,401.3 ms` (`25.47%`)** | **`0.00%`** |
+
+Bit-exact match with the Day 1 digital twin (`circle_need=3`): `word 1.00/0.88`, `gesture 0.87/0.91`, `ACTIONS 0.86/0.94`, `F1 = 0.896`, `urgent 1/2`, `visitor 17/19`, `message 5/6`, `ring 3/4`, `cancel 4/4`, `fw/h 24.0`, `delay 0.667 s`.
+
+Day 2 has not been run yet; configuration remains frozen (`FINAL_CONFIG.json`). Nothing pushed to GitHub.
+
+---
+
+## 2026-12-19 — Assignment 1 Integration, Hub Reply Improvements & Held-Out Day 2 Evaluation
+
+### Part A — Assignment 1 Battery Server & Hub Integration
+
+- Started existing Assignment 1 FastAPI server (`edge_ai_assignment1`, `app.main:app`, Team 02, unmodified) on `127.0.0.1:8001` (system Python `3.14.0`, `fastapi 0.111.0`, `uvicorn 0.29.0`, `torch 2.12.1+cpu`):
+  - `GET /health`: `{'status': 'ok', 'team': 2, 'params': 1281, 'val_mae': 3.978280755236179}`
+  - `POST /predict` sample reading: `days_left = 66.94`
+- Started project hub (`hub.app:app`) on `127.0.0.1:8000` with `A1_URL=http://127.0.0.1:8001`, `A1_MOCK=0`, `HUB_LM=none`, and no `A1_DIR` override.
+- `GET http://127.0.0.1:8000/health` confirmed `a1 = http://127.0.0.1:8001` (real Assignment 1 server).
+
+### Part B — Owner Reply & DND Improvements
+
+- Updated `hub/reply.py` with deterministic, factually grounded templates for `visitor`, `ring`, `message`, `cancel`, `urgent`, `dnd_on`, `dnd_off`, `held_ring`, and `held_message`:
+  - Distinct replies for held ring vs held message.
+  - Includes exact visitor count (singular/plural) and estimated battery days (`Charge soon.` when `< 14` days; `Battery estimate unavailable.` when `None`).
+  - Avoids claiming an `urgent` gesture proves a real emergency (`"Urgent gesture detected (not verified as an emergency); please check the door."`).
+- Updated `hub/app.py` to emit `key = f"held_{act}"` when `ring` or `message` arrives while DND is ON, keeping `notified = False` for `held_ring`, `held_message`, `dnd_on`, and `dnd_off`, and `notified = True` for `urgent` even during DND.
+- Ran `test_hub.py`: all template unit tests, live Assignment 1 checks, and live DND sequence tests passed. Saved separately in `hub_integration_test.json`.
+
+### Part C — Day 2 Digital Twin & Hardware Evaluations (Unseen, No Tuning)
+
+Generated `scene_02_day2.npz` and `scene_02_day2_truth.json` for the first time. Executed frozen notebook cell 19 (`circle_need=0` and `circle_need=3`). Both 300-second Day 2 hardware runs (`COM10`, `speed=1.0`, PTQ8, SRAM+SIMD, connected to real hub at `http://127.0.0.1:8000`) passed as `VALID` and matched their digital twins **bit-for-bit**.
+
+### Complete Comparison: Day 1 & Day 2 Hardware Runs (300 s, Real-Time, PTQ8, SRAM+SIMD)
+
+| Metric | Day 1 Baseline (`run_02_baseline_020109.json`, `cn=0`) | Day 1 Final (`run_02_final.json`, `cn=3`) | Day 2 Baseline (`run_02_day2_baseline.json`, `cn=0`) | Day 2 Final (`run_02_day2_final.json`, `cn=3`) |
+|---|---:|---:|---:|---:|
+| Valid / `bad_crc` / `bad_len` / `missing` | Yes / `0/0/0` | Yes / `0/0/0` | Yes / `0/0/0` | Yes / `0/0/0` |
+| Audio / Motion samples | `4,800,000` / `15,000` | `4,800,000` / `15,000` | `4,800,000` / `15,000` | `4,800,000` / `15,000` |
+| `bytes_in` / `bytes_out` | `10,170,013` / `1,640` | `10,170,013` / `1,693` | `10,170,013` / `2,265` | `10,170,013` / `2,338` |
+| `sram_free` / `sram_largest` / `psram_free` (B) | `209,992` / `151,540` / `8,115,756` | `209,712` / `151,540` / `8,115,756` | `209,712` / `151,540` / `8,115,756` | `209,712` / `151,540` / `8,115,756` |
+| Word R / P (delay) | `1.00 (15/15)` / `0.88` (`0.533 s`) | `1.00 (15/15)` / `0.88` (`0.533 s`) | `0.86 (12/14)` / `0.86` (`0.554 s`) | `0.86 (12/14)` / `0.86` (`0.554 s`) |
+| Gesture R / P (delay) | `0.78 (18/23)` / `0.78` (`0.756 s`) | **`0.87 (20/23)` / `0.91` (`0.717 s`)** | `0.84 (27/32)` / `0.66` (`0.534 s`) | **`0.94 (30/32)` / `0.75` (`0.574 s`)** |
+| **Action R / P** | `0.74 (26/35)` / `0.93` | **`0.86 (30/35)` / `0.94`** | `0.80 (36/45)` / `0.92` | **`0.91 (41/45)` / `0.93`** |
+| **Action F1** | `0.826` | **`0.896` (`+0.070`)** | `0.857` | **`0.921` (`+0.064`)** |
+| Action Missed / Extra | `9` / `2` | **`5`** / `2` | `9` / `3` | **`4`** / `3` |
+| Action Avg Delay | `0.653 s` | `0.667 s` | `0.529 s` | `0.568 s` |
+| **Urgent** | `0/2` (`0` false) | **`1/2` (`0` false)** | `2/3` (`0` false) | **`3/3` (`0` false)** |
+| **Visitor** | `15/19` (`1` false) | **`17/19` (`2` false)** | `20/22` (`2` false) | **`22/22` (`2` false)** |
+| Message | `4/6` (`1` false) | **`5/6` (`0` false)** | `7/8` (`0` false) | `7/8` (`0` false) |
+| Ring | `3/4` (`0` false) | `3/4` (`0` false) | `0/2` (`0` false) | **`1/2` (`0` false)** |
+| Cancel | `4/4` (`0` false) | `4/4` (`0` false) | `6/6` (`1` false) | `6/6` (`1` false) |
+| DND | — | — | `1/4` (`0` false) | **`2/4` (`0` false)** |
+| False wake-ups / hour | `12.0` | `24.0` | `24.0` | `24.0` |
+| MFCC / Word / Gest (ms) | `26,641.0` / `1,032.8` / `948.6` | `26,634.0` / `1,030.8` / `948.3` | `26,633.1` / `1,030.8` / `943.8` | `26,632.9` / `1,030.8` / `943.8` |
+| **TOTAL Busy (CPU %)** | `76,421.6 ms` (`25.47%`) | `76,401.3 ms` (`25.47%`) | `76,583.9 ms` (`25.53%`) | `76,392.6 ms` (`25.46%`) |
+
+### Hub Verification (Day 2 Hardware Runs)
+
+- **Day 2 Baseline (`run_02_day2_baseline.json`)**: `39/39` replies, `0` errors, `battery_source = "A1 server http://127.0.0.1:8001"`, `reply_source = "template"`, `days_left` `6.0 → 4.5` days (start `7.0`), avg `22.1 ms` from board decision (max `45.0 ms`), avg round-trip `22.0 ms`. `1` DND event (`150.0 s` → ON, `notified=False`), `3` held messages (`214.59 s`, `238.20 s`, `285.20 s`, `notified=False`), `35` notified.
+- **Day 2 Final (`run_02_day2_final.json`)**: `44/44` replies, `0` errors, `battery_source = "A1 server http://127.0.0.1:8001"`, `reply_source = "template"`, `days_left` `6.0 → 4.5` days (start `7.0`), avg `18.8 ms` from board decision (max `44.8 ms`), avg round-trip `18.6 ms`. `2` DND events (`150.0 s` → ON, `168.2 s` → OFF, `notified=False`), `0` held events, `42` notified.
+
+### Remaining Limitations & Failures
+
+- Word recall on Day 2 is `0.86` (`12/14`, 2 missed, 2 false).
+- `dnd` gesture recall on Day 2 is `2/4` (`tilt` still missed twice).
+- `ring` is `1/2` on Day 2 and `3/4` on Day 1.
+- `urgent` is `1/2` on Day 1 (perfect `3/3` on Day 2).
+- `false_wakes_per_hour` is `24.0` on both Day 1 Final and Day 2 (2 false visitors per 300 s scene).
+
+Configuration remains frozen (`FINAL_CONFIG.json`). No models were retrained, no tuning was done on Day 2, and nothing was pushed to GitHub.
+
+
+
 
 
 

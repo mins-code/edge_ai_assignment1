@@ -1,0 +1,88 @@
+{
+  "team": 2,
+  "decision_basis": "Day 1 only (scene_02.npz); Day 2 was not generated or inspected for configuration selection.",
+  "models": {
+    "word": {
+      "file": "model_word.npz",
+      "header": "doorbell_system/word_model.h",
+      "method": "ptq",
+      "bits": 8,
+      "name": "ptq8",
+      "place": "sram",
+      "kernel": "simd",
+      "sha256": "841fcddca9c833c791b6a42ea2fa0478aee6fdcd3c8074b3bebb12f6a6226cf3",
+      "header_sha256": "4b9a02fea7cdbee711e11bb6192b269497357ae5782266a305576ff3411fce8a"
+    },
+    "gesture": {
+      "file": "model_gesture.npz",
+      "header": "doorbell_system/gesture_model.h",
+      "method": "ptq",
+      "bits": 8,
+      "name": "ptq8",
+      "place": "sram",
+      "kernel": "simd",
+      "sha256": "c088b07d6c53b578655dcff1dd85dd11daeb7aa2fae7cc50afdacbc24cf04176",
+      "header_sha256": "c56d99d209d13aca13c662b3db38f7b317b256f7f19631d3e1a69e80cd134764"
+    }
+  },
+  "baseline_settings": {
+    "word_hop": 10,
+    "word_thr": 0.8,
+    "word_need": 2,
+    "word_cool": 1.0,
+    "gest_hop": 10,
+    "gest_thr": 0.8,
+    "gest_need": 2,
+    "circle_need": 0,
+    "gest_cool": 2.0,
+    "awake": 6.0
+  },
+  "final_settings": {
+    "word_hop": 10,
+    "word_thr": 0.8,
+    "word_need": 2,
+    "word_cool": 1.0,
+    "gest_hop": 10,
+    "gest_thr": 0.8,
+    "gest_need": 2,
+    "circle_need": 3,
+    "gest_cool": 2.0,
+    "awake": 6.0
+  },
+  "day1_baseline_evidence": {
+    "hardware_run": "run_02_baseline_020109.json",
+    "word_recall": 1.0,
+    "word_precision": 0.88,
+    "gesture_recall": 0.78,
+    "gesture_precision": 0.78,
+    "action_recall": 0.74,
+    "action_precision": 0.93,
+    "action_f1": 0.826,
+    "urgent_correct": 0,
+    "urgent_true": 2,
+    "visitor_correct": 15,
+    "visitor_true": 19,
+    "false_wakes_per_hour": 12.0,
+    "avg_action_delay_s": 0.653
+  },
+  "day1_final_twin_evidence": {
+    "word_recall": 1.0,
+    "word_precision": 0.88,
+    "gesture_recall": 0.87,
+    "gesture_precision": 0.91,
+    "action_recall": 0.86,
+    "action_precision": 0.94,
+    "action_f1": 0.896,
+    "urgent_correct": 1,
+    "urgent_true": 2,
+    "visitor_correct": 17,
+    "visitor_true": 19,
+    "false_wakes_per_hour": 24.0,
+    "avg_action_delay_s": 0.667,
+    "five_phase_f1_mean": 0.886,
+    "five_phase_f1_min": 0.844,
+    "five_phase_f1_max": 0.926,
+    "five_phase_urgent_mean": 1.0,
+    "five_phase_visitor_mean": 16.2
+  }
+}

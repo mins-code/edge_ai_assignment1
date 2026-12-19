@@ -77,7 +77,7 @@ static void runModel(Stream &s, MlpRun &r, Detector &d, const float *win, int ki
   r.runs++; r.usSum += us; if (us > r.usMax) r.usMax = us;
   uint32_t t1 = micros();
   int cls = kind == 0 ? d.step(t, probs, r.m->nClasses, S.word_thr, S.word_need, S.word_cool)
-                      : d.step(t, probs, r.m->nClasses, S.gest_thr, S.gest_need, S.gest_cool);
+                      : d.step(t, probs, r.m->nClasses, S.gest_thr, S.gest_need, S.gest_cool, 2, S.circle_need);
   int a = -1;
   if (cls >= 0) a = kind == 0 ? door.onWord(t, cls) : door.onGesture(t, cls);
   uint32_t du = micros() - t1;
@@ -200,8 +200,8 @@ static bool kv(const char *line, const char *key, char *out, size_t cap) {
 static MlpRun *whichModel(const char *w) { return !strcmp(w, "word") ? &wordRun : !strcmp(w, "gesture") ? &gestRun : nullptr; }
 
 static void printSettings(Stream &s, const char *head) {
-  s.printf("%s word_hop=%d word_thr=%.3f word_need=%d word_cool=%.2f gest_hop=%d gest_thr=%.3f gest_need=%d gest_cool=%.2f awake=%.2f\n",
-           head, S.word_hop, S.word_thr, S.word_need, S.word_cool, S.gest_hop, S.gest_thr, S.gest_need, S.gest_cool, S.awake);
+  s.printf("%s word_hop=%d word_thr=%.3f word_need=%d word_cool=%.2f gest_hop=%d gest_thr=%.3f gest_need=%d circle_need=%d gest_cool=%.2f awake=%.2f\n",
+           head, S.word_hop, S.word_thr, S.word_need, S.word_cool, S.gest_hop, S.gest_thr, S.gest_need, S.circle_need, S.gest_cool, S.awake);
 }
 
 static void cmdInfo(Stream &s) {
@@ -209,13 +209,13 @@ static void cmdInfo(Stream &s) {
   s.printf("INFO word_model=%s word_type=%s word_bits=%d word_bytes=%u word_place=%s word_kernel=%s "
            "gesture_model=%s gesture_type=%s gesture_bits=%d gesture_bytes=%u gesture_place=%s gesture_kernel=%s "
            "espnn=%s cpu_mhz=%u sram_free=%u sram_largest=%u psram_size=%u psram_free=%u "
-           "word_hop=%d word_thr=%.3f word_need=%d word_cool=%.2f gest_hop=%d gest_thr=%.3f gest_need=%d gest_cool=%.2f awake=%.2f\n",
+           "word_hop=%d word_thr=%.3f word_need=%d word_cool=%.2f gest_hop=%d gest_thr=%.3f gest_need=%d circle_need=%d gest_cool=%.2f awake=%.2f\n",
            w->name, w->int8 ? "int8" : "float32", w->bits, (unsigned)mlpWeightBytes(w), wordRun.place, KERNEL_NAMES[wordRun.kernel],
            g->name, g->int8 ? "int8" : "float32", g->bits, (unsigned)mlpWeightBytes(g), gestRun.place, KERNEL_NAMES[gestRun.kernel],
            HAVE_ESPNN ? "yes" : "no", (unsigned)getCpuFrequencyMhz(), (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT),
            (unsigned)ESP.getPsramSize(), (unsigned)ESP.getFreePsram(),
-           S.word_hop, S.word_thr, S.word_need, S.word_cool, S.gest_hop, S.gest_thr, S.gest_need, S.gest_cool, S.awake);
+           S.word_hop, S.word_thr, S.word_need, S.word_cool, S.gest_hop, S.gest_thr, S.gest_need, S.circle_need, S.gest_cool, S.awake);
 }
 
 static void cmdSet(Stream &s, char *line) {
